@@ -140,6 +140,7 @@
                         <label for="city">Stadt:</label>
                         <input type="text" id="city" required placeholder="z.B. Musterstadt" />
                     </div>
+                    <p id="person-error" class="form-error hidden"></p>
                     <div class="modal-buttons">
                         <button
                             type="button"
@@ -179,6 +180,7 @@
                             placeholder="0,00"
                         />
                     </div>
+                    <p id="entry-error" class="form-error hidden"></p>
                     <div class="modal-buttons">
                         <button
                             type="button"
@@ -214,6 +216,7 @@
                             placeholder="5,00 oder -5,00"
                         />
                     </div>
+                    <p id="update-debt-error" class="form-error hidden"></p>
                     <div class="modal-buttons">
                         <button
                             type="button"
@@ -234,6 +237,7 @@
             <div class="modal-content">
                 <h3>Sicher das die Person und alle zugehörigen Einträge gelöscht werden sollen?</h3>
 
+                <p id="confirm-person-error" class="form-error hidden"></p>
                 <div class="modal-buttons">
                     <button
                         type="button"
@@ -255,6 +259,7 @@
             <div class="modal-content">
                 <h3>Sicher das die Schuld gelöscht werden soll?</h3>
 
+                <p id="confirm-debt-error" class="form-error hidden"></p>
                 <div class="modal-buttons">
                     <button
                         type="button"
@@ -375,6 +380,7 @@
             <div class="modal-content">
                 <h3>Finanz Manager</h3>
                 <div id="rate-limit-toast" class="rate-limit-inline hidden"></div>
+                <div id="session-toast" class="rate-limit-inline hidden"></div>
                 <div id="logout-toast" class="logout-inline hidden">Erfolgreich ausgeloggt.</div>
 
                 <form id="authForm" onsubmit="handleAuthSubmit(event)">

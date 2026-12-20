@@ -82,6 +82,13 @@ async function authorizedFetch(endpoint, method = 'GET', body = null) {
             throw new Error(message);
         }
 
+        if (response.status === 401) {
+            handleSessionExpired();
+            const sessionError = new Error('Sitzung abgelaufen.');
+            sessionError.sessionExpired = true;
+            throw sessionError;
+        }
+
         if (!response.ok) {
             let errorMsg = `Fehler ${response.status}`;
             try {
@@ -335,6 +342,43 @@ function loadFinancesFromDB() {
 
 //#region MODAL-FUNKTIONEN
 
+// Token weg, Login-Fenster mit Hinweis öffnen
+function handleSessionExpired() {
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+
+    const toast = document.getElementById('session-toast');
+    toast.textContent = 'Sitzung abgelaufen. Bitte melde dich erneut an.';
+    toast.classList.remove('hidden');
+
+    openModal('AuthModal');
+}
+
+function hideSessionToast() {
+    document.getElementById('session-toast').classList.add('hidden');
+}
+
+function showFormError(elementId, error) {
+    if (error.sessionExpired) return; // Login-Fenster übernimmt die Meldung
+
+    const el = document.getElementById(elementId);
+    el.textContent = error.message;
+    el.classList.remove('hidden');
+}
+
+function clearFormError(elementId) {
+    const el = document.getElementById(elementId);
+    el.textContent = '';
+    el.classList.add('hidden');
+}
+
+function clearAllFormErrors() {
+    document.querySelectorAll('.form-error').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+    });
+}
+
 function showLogoutToast() {
     const toast = document.getElementById('logout-toast');
     toast.classList.remove('hidden', 'fade-out');
@@ -375,6 +419,7 @@ function showRateLimitCountdown(seconds) {
 }
 
 function openModal(modalId) {
+    clearAllFormErrors();
     document.getElementById(modalId).classList.remove('hidden');
 }
 
@@ -386,6 +431,7 @@ function closeModal(modalId) {
 
 //#region Delete Person Modal öffnen
 function openDeletePersonModal(event, personId) {
+    clearAllFormErrors();
     event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
     currentDeletePersonId = personId; // Speichert die aktuelle Person-ID in der globalen Variable
     openModal('ConfirmDeletePersonModal');
@@ -394,6 +440,7 @@ function openDeletePersonModal(event, personId) {
 
 //#region Delete Debt Modal öffnen
 function openDeleteDebtModal(debtId) {
+    clearAllFormErrors();
     currentDeleteDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
     openModal('ConfirmDeleteDebtModal');
 }
@@ -401,6 +448,7 @@ function openDeleteDebtModal(debtId) {
 
 //#region Update Debt Modal öffnen
 function openUpdateDebtModal(debtId) {
+    clearAllFormErrors();
     currentDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
     document.getElementById('update-debt-id').value = debtId; // Setzt die Schuld-ID im versteckten Input-Feld
     openModal('UpdateDebtModal');
@@ -419,6 +467,8 @@ async function savePerson(event) {
         city: document.getElementById('city').value,
     };
 
+    clearFormError('person-error');
+
     try {
         await authorizedFetch('Person', 'POST', personData);
         console.log('Person erfolgreich gespeichert');
@@ -427,6 +477,7 @@ async function savePerson(event) {
         document.getElementById('add-person-form').reset();
     } catch (error) {
         console.error('Fehler beim Speichern der Person:' + error.message);
+        showFormError('person-error', error);
     }
 }
 //#endregion
@@ -449,6 +500,8 @@ async function saveEntry(event) {
 
     console.log('Sende Payload an API:', JSON.stringify(entryData));
 
+    clearFormError('entry-error');
+
     try {
         await authorizedFetch('Debt', 'POST', entryData);
         console.log('Schuld erfolgreich gespeichert');
@@ -458,12 +511,15 @@ async function saveEntry(event) {
         loadPersonDetails(currentPersonId);
     } catch (error) {
         console.error('Fehler beim Speichern der Schuld:' + error.message);
+        showFormError('entry-error', error);
     }
 }
 //#endregion
 
 //#region SCHULD LÖSCHEN
 async function deleteDebt() {
+    clearFormError('confirm-debt-error');
+
     try {
         await authorizedFetch(`Debt/${currentDeleteDebtId}`, 'DELETE');
         console.log('Schuld erfolgreich gelöscht');
@@ -471,6 +527,7 @@ async function deleteDebt() {
         loadPersonDetails(currentPersonId);
     } catch (error) {
         console.error('Fehler beim Löschen:' + error.message);
+        showFormError('confirm-debt-error', error);
     } finally {
         currentDeleteDebtId = null;
     }
@@ -481,6 +538,7 @@ async function deleteDebt() {
 //#region PERSON LÖSCHEN
 async function deletePerson(event) {
     event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
+    clearFormError('confirm-person-error');
 
     try {
         await authorizedFetch(`Person/${currentDeletePersonId}`, 'DELETE');
@@ -489,6 +547,7 @@ async function deletePerson(event) {
         loadPersonsFromDB();
     } catch (error) {
         console.error('Fehler beim Löschen:' + error.message);
+        showFormError('confirm-person-error', error);
     } finally {
         currentDeletePersonId = null; // Setzt die globale Variable zurück
     }
@@ -502,6 +561,7 @@ async function updateDebt(event) {
 
     const debtId = currentDebtId; // Verwendet die globale Variable, die beim Öffnen des Modals gesetzt wurde
     const updatedAmount = document.getElementById('update-debt-amount').value;
+    clearFormError('update-debt-error');
 
     try {
         await authorizedFetch(`Debt/${debtId}`, 'PUT', { Amount: updatedAmount });
@@ -513,6 +573,7 @@ async function updateDebt(event) {
         document.getElementById('update-debt-amount').value = '';
     } catch (error) {
         console.error('Fehler beim Aktualisieren:' + error.message);
+        showFormError('update-debt-error', error);
     }
 }
 //#endregion
@@ -537,6 +598,8 @@ async function login() {
             } else {
                 sessionStorage.setItem('token', data.token);
             }
+
+            hideSessionToast();
 
             closeModal('AuthModal');
             document.getElementById('authUsername').value = '';
@@ -600,6 +663,7 @@ async function register() {
             }
 
             console.log('Token gespeichert');
+            hideSessionToast();
             closeModal('AuthModal');
             document.getElementById('authUsername').value = '';
             document.getElementById('authPassword').value = '';

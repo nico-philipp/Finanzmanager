@@ -379,7 +379,7 @@ function updateCurrentUser() {
     const label = document.getElementById('current-user');
     const name = getUsernameFromToken();
 
-    label.textContent = name ? `Eingeloggt als ${name}` : '';
+    label.textContent = name ? `User: ${name}` : '';
     label.classList.toggle('hidden', !name);
 }
 

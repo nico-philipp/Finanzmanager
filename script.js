@@ -215,7 +215,7 @@ function renderPersons() {
         // Betrag erscheint erst, sobald der Server ihn mitschickt
         const amountLine =
             person.amount !== undefined
-                ? `<div class="person-amount">${Number(person.amount).toLocaleString('de-DE', {
+                ? `<div class="person-amount">Gesamt: ${Number(person.amount).toLocaleString('de-DE', {
                       style: 'currency',
                       currency: 'EUR',
                   })}</div>`

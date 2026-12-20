@@ -308,6 +308,13 @@
                         >
                             Darstellung
                         </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-export', this)"
+                        >
+                            Daten exportieren
+                        </button>
                     </nav>
 
                     <div class="settings-panels">
@@ -358,6 +365,29 @@
                                     <button type="submit" class="btn-success">Ändern</button>
                                 </div>
                             </form>
+                        </section>
+
+                        <section id="panel-export" class="settings-panel hidden">
+                            <p>Wähle die Personen, die exportiert werden sollen.</p>
+                            <div class="export-toolbar">
+                                <button type="button" class="btn-secondary" onclick="toggleAllExportPersons()">
+                                    Alle umschalten
+                                </button>
+                            </div>
+                            <div id="export-persons" class="export-list"></div>
+                            <div class="modal-buttons">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="exportData('csv')"
+                                >
+                                    CSV
+                                </button>
+                                <button type="button" class="btn-success" onclick="exportData('json')">
+                                    JSON
+                                </button>
+                            </div>
+                            <p id="export-error" class="form-error hidden"></p>
                         </section>
 
                         <section id="panel-theme" class="settings-panel hidden">

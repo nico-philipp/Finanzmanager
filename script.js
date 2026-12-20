@@ -379,7 +379,7 @@ function updateCurrentUser() {
     const label = document.getElementById('current-user');
     const name = getUsernameFromToken();
 
-    label.textContent = name ? `User: ${name}` : '';
+    label.textContent = name ? `Eingeloggt als ${name}` : '';
     label.classList.toggle('hidden', !name);
 }
 
@@ -746,6 +746,8 @@ function showSettingsPanel(panelId, navButton) {
 
     document.getElementById(panelId).classList.remove('hidden');
     if (navButton) navButton.classList.add('active');
+
+    if (panelId === 'panel-export') renderExportOptions();
 }
 
 async function changePassword(event) {
@@ -858,4 +860,136 @@ function initTheme() {
 }
 
 initTheme();
+//#endregion
+
+//#region EXPORT
+// Holt zu jeder Person die Details (inkl. Schulden) und baut eine Liste für die Datei
+async function collectExportData(selectedIds) {
+    const allPersons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+    const persons = allPersons.filter((p) => selectedIds.includes(p.id));
+    const result = [];
+
+    for (const person of persons) {
+        const data = await authorizedFetch(`Person/${person.id}`);
+        const detail = data.person;
+
+        result.push({
+            name: detail.name,
+            street: detail.street,
+            zipCode: detail.zipCode,
+            city: detail.city,
+            amount: detail.amount,
+            debts: (detail.debts || []).map((d) => ({
+                amount: d.amount,
+                reason: d.reason,
+                date: d.date,
+            })),
+        });
+    }
+
+    return result;
+}
+
+function csvCell(value) {
+    const text = value === undefined || value === null ? '' : String(value);
+    return `"${text.replace(/"/g, '""')}"`;
+}
+
+function formatCsvAmount(value) {
+    if (value === undefined || value === null) return '';
+    return Number(value).toFixed(2).replace('.', ',');
+}
+
+// Semikolon als Trenner und BOM am Anfang, damit Excel die Umlaute richtig liest
+function buildCsv(persons) {
+    const header = ['Name', 'Straße', 'PLZ', 'Ort', 'Gesamtbetrag', 'Betrag', 'Verwendungszweck', 'Datum'];
+    const rows = [header.map(csvCell).join(';')];
+
+    persons.forEach((p) => {
+        const base = [p.name, p.street, p.zipCode, p.city, formatCsvAmount(p.amount)];
+
+        if (p.debts.length === 0) {
+            rows.push([...base, '', '', ''].map(csvCell).join(';'));
+        }
+
+        p.debts.forEach((d) => {
+            const date = new Date(d.date).toLocaleDateString('de-DE');
+            rows.push([...base, formatCsvAmount(d.amount), d.reason, date].map(csvCell).join(';'));
+        });
+    });
+
+    return '\uFEFF' + rows.join('\r\n');
+}
+
+function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Checkboxen für alle Personen anzeigen, standardmäßig angehakt
+async function renderExportOptions() {
+    clearFormError('export-error');
+    const list = document.getElementById('export-persons');
+    list.innerHTML = '<div class="loading">Lade Personen...</div>';
+
+    try {
+        const persons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+        list.innerHTML = persons
+            .map(
+                (p) => `
+                <label class="export-option">
+                    <input type="checkbox" value="${p.id}" checked />
+                    <span>${escapeHtml(p.name)}</span>
+                </label>`
+            )
+            .join('');
+    } catch (error) {
+        console.error('Fehler beim Laden der Export-Auswahl:', error);
+        list.innerHTML = '';
+        showFormError('export-error', error);
+    }
+}
+
+// Alle anhaken, falls mindestens eine fehlt, sonst alle abwählen
+function toggleAllExportPersons() {
+    const boxes = [...document.querySelectorAll('#export-persons input[type="checkbox"]')];
+    const allChecked = boxes.length > 0 && boxes.every((box) => box.checked);
+    boxes.forEach((box) => (box.checked = !allChecked));
+}
+
+async function exportData(format) {
+    clearFormError('export-error');
+
+    const selectedIds = [...document.querySelectorAll('#export-persons input:checked')].map((box) =>
+        Number(box.value)
+    );
+
+    if (selectedIds.length === 0) {
+        showFormError('export-error', new Error('Bitte mindestens eine Person auswählen.'));
+        return;
+    }
+
+    try {
+        const persons = await collectExportData(selectedIds);
+        const stamp = new Date().toISOString().slice(0, 10);
+
+        if (format === 'json') {
+            downloadFile(`schuldenbuch-${stamp}.json`, JSON.stringify(persons, null, 2), 'application/json');
+        } else {
+            downloadFile(`schuldenbuch-${stamp}.csv`, buildCsv(persons), 'text/csv;charset=utf-8');
+        }
+    } catch (error) {
+        console.error('Fehler beim Export:', error);
+        showFormError('export-error', error);
+    }
+}
 //#endregion

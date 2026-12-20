@@ -1043,3 +1043,24 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     color: var(--secondary-text-color, #9aa4ad);
     border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
 }
+
+/* EXPORT-AUSWAHL */
+.export-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.export-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+}
+
+.export-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    cursor: pointer;
+}

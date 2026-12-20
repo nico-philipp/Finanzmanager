@@ -170,6 +170,76 @@ function openFinances() {
    ========================================================================== */
 //#region Dynamisches Personen laden
 // Läuft beim Klick auf "Schuldenbuch"
+let cachedPersons = [];
+let personSort = { key: 'name', dir: 'asc' };
+
+function initPersonSort() {
+    personSort.key = localStorage.getItem('personSortKey') || 'name';
+    personSort.dir = localStorage.getItem('personSortDir') || 'asc';
+    document.getElementById('person-sort').value = personSort.key;
+    updateSortDirectionButton();
+}
+
+function updateSortDirectionButton() {
+    document.getElementById('sort-direction').textContent =
+        personSort.dir === 'asc' ? '↑ Aufsteigend' : '↓ Absteigend';
+}
+
+function changePersonSortKey(key) {
+    personSort.key = key;
+    localStorage.setItem('personSortKey', key);
+    renderPersons();
+}
+
+function togglePersonSortDirection() {
+    personSort.dir = personSort.dir === 'asc' ? 'desc' : 'asc';
+    localStorage.setItem('personSortDir', personSort.dir);
+    updateSortDirectionButton();
+    renderPersons();
+}
+
+function sortPersons(list) {
+    const factor = personSort.dir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+        if (personSort.key === 'amount') {
+            return ((a.amount ?? 0) - (b.amount ?? 0)) * factor;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'de', { sensitivity: 'base' }) * factor;
+    });
+}
+
+function renderPersons() {
+    const container = document.getElementById('Schulden-Container');
+
+    if (cachedPersons.length === 0) {
+        container.innerHTML = '<div class="empty-state">Keine Personen gefunden.</div>';
+        return;
+    }
+
+    container.innerHTML = '';
+
+    sortPersons(cachedPersons).forEach((person) => {
+        // Betrag erscheint erst, sobald der Server ihn mitschickt
+        const amountLine =
+            person.amount !== undefined
+                ? `<div class="person-amount">${Number(person.amount).toLocaleString('de-DE', {
+                      style: 'currency',
+                      currency: 'EUR',
+                  })}</div>`
+                : '';
+
+        const personCard = `
+            <div class="app" onclick="loadPersonDetails(${person.id}, '${escapeHtml(person.name)}')">
+                <h3>${escapeHtml(person.name)}</h3>
+                ${amountLine}
+                <div class="details">${escapeHtml(person.street)}, ${escapeHtml(person.zipCode)} ${escapeHtml(person.city)}</div>
+                <button class="btn btn-danger" onclick="openDeletePersonModal(event, ${person.id})">Löschen</button>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', personCard);
+    });
+}
+
 async function loadPersonsFromDB() {
     console.log('DB-Aufruf: Lade alle Personen...');
 
@@ -177,29 +247,18 @@ async function loadPersonsFromDB() {
     container.innerHTML = '<div class="loading">Lade Personen...</div>';
 
     try {
-        const persons = await authorizedFetch('Person');
+        initPersonSort();
+        cachedPersons = await authorizedFetch('Person');
 
-        if (persons.length === 0) {
-            container.innerHTML = '<div class="empty-state">Keine Personen gefunden.</div>';
-            return;
+        // Sortierung nach Betrag nur anbieten, wenn der Server Beträge liefert
+        const hasAmount = cachedPersons.some((p) => p.amount !== undefined);
+        document.getElementById('sort-amount-option').hidden = !hasAmount;
+        if (personSort.key === 'amount' && !hasAmount) {
+            changePersonSortKey('name');
         }
 
-        container.innerHTML = '';
-
-        // Dynamisches Erstellen der Personenkacheln
-        persons.forEach((person) => {
-            const personCard = `
-                <div class="app" onclick="loadPersonDetails(${person.id}, '${escapeHtml(person.name)}')">
-                    <h3>${escapeHtml(person.name)}</h3>
-                    
-                    <div class="details">${escapeHtml(person.street)}, ${escapeHtml(person.zipCode)} ${escapeHtml(person.city)}</div>
-                    <button class="btn btn-danger" onclick="openDeletePersonModal(event, ${person.id})">Löschen</button>
-                </div>
-            `;
-            container.insertAdjacentHTML('beforeend', personCard);
-        });
+        renderPersons();
     } catch (error) {
-        // Korrigiert: Hier hat der gesamte Catch-Block gefehlt!
         console.error('Fehler beim Laden der Personen:', error);
         container.innerHTML =
             '<div class="error-state">Fehler beim Laden der Daten vom Server.</div>';
@@ -505,8 +564,7 @@ async function login() {
             } catch (e) {
                 errorData = { message: errorText || `HTTP Fehler ${response.status}` };
             }
-            const errorMsg =
-                errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
+            const errorMsg = errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
             alert(`Fehler: ${errorMsg}`);
         }
     } catch (error) {
@@ -577,9 +635,7 @@ function openSettings() {
 
 function showSettingsPanel(panelId, navButton) {
     document.querySelectorAll('.settings-panel').forEach((panel) => panel.classList.add('hidden'));
-    document
-        .querySelectorAll('.settings-nav-item')
-        .forEach((btn) => btn.classList.remove('active'));
+    document.querySelectorAll('.settings-nav-item').forEach((btn) => btn.classList.remove('active'));
 
     document.getElementById(panelId).classList.remove('hidden');
     if (navButton) navButton.classList.add('active');
@@ -677,4 +733,19 @@ function handleAuthSubmit(event) {
     }
 }
 
+//#endregion
+
+//#region DARSTELLUNG
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+}
+
+function initTheme() {
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('theme-select').value = saved;
+}
+
+initTheme();
 //#endregion

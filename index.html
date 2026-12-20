@@ -74,6 +74,22 @@
                 </button>
             </div>
 
+            <div class="sort-bar">
+                <label for="person-sort">Sortieren nach</label>
+                <select id="person-sort" onchange="changePersonSortKey(this.value)">
+                    <option value="name">Name</option>
+                    <option value="amount" id="sort-amount-option" hidden>Betrag</option>
+                </select>
+                <button
+                    type="button"
+                    id="sort-direction"
+                    class="btn-secondary"
+                    onclick="togglePersonSortDirection()"
+                >
+                    ↑ Aufsteigend
+                </button>
+            </div>
+
             <div id="Schulden-Container" class="grid"></div>
         </section>
 
@@ -275,6 +291,13 @@
                         >
                             Passwort ändern
                         </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-theme', this)"
+                        >
+                            Darstellung
+                        </button>
                     </nav>
 
                     <div class="settings-panels">
@@ -310,10 +333,7 @@
                                     />
                                     <span
                                         class="password-toggle-link"
-                                        onclick="
-                                            togglePasswordVisibility('cp-new', this);
-                                            togglePasswordVisibility('cp-repeat', this);
-                                        "
+                                        onclick="togglePasswordVisibility('cp-new', this); togglePasswordVisibility('cp-repeat', this)"
                                         >Passwörter anzeigen</span
                                     >
                                 </div>
@@ -329,8 +349,19 @@
                                 </div>
                             </form>
                         </section>
+
+                        <section id="panel-theme" class="settings-panel hidden">
+                            <div class="form-group">
+                                <label for="theme-select">Farbschema</label>
+                                <select id="theme-select" onchange="applyTheme(this.value)">
+                                    <option value="dark">Dunkel</option>
+                                    <option value="light">Hell</option>
+                                </select>
+                            </div>
+                        </section>
                     </div>
                 </div>
+
             </div>
         </div>
         <!--#endregion SettingsModal-->

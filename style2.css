@@ -945,3 +945,62 @@ input[type='password']::-webkit-contacts-auto-fill-button {
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 }
+
+/* ==========================================================================
+   HELLES SCHEMA
+   ========================================================================== */
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg-color: #f4f1ea;
+    --card-bg: #ffffff;
+    --border-color: #d8d2c4;
+    --text-color: #1d2a33;
+    --accent-gold: #9a7420;
+    --accent-gold-hover: #b5862e;
+    --text-muted: #5b6573;
+    --text-danger: #b00020;
+    --danger-accent: #d63a3a;
+    --success-accent: #1f9d55;
+    --text-success: #0a6b2e;
+    --app-box-shadow: rgba(0, 0, 0, 0.08);
+    --app-hover-box-shadow: rgba(154, 116, 32, 0.2);
+    --app-img-dropshadow: rgba(0, 0, 0, 0.1);
+    --btn-primary-hover-shadow: rgba(154, 116, 32, 0.2);
+    --btn-danger-hover-shadow: rgba(214, 58, 58, 0.2);
+    --danger-tint: rgba(214, 58, 58, 0.08);
+    --success-tint: rgba(31, 157, 85, 0.08);
+    --secondary-text-color: rgba(29, 42, 51, 0.75);
+    --secondary-border-color: rgba(29, 42, 51, 0.2);
+    --secondary-tint: rgba(29, 42, 51, 0.04);
+    --secondary-hover-box-shadow: rgba(0, 0, 0, 0.1);
+    --secondary-hover-border: rgba(29, 42, 51, 0.4);
+    --modal-bg-color: rgba(0, 0, 0, 0.4);
+    --modal-content-box-shadow: rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   SORTIERUNG & BETRAG
+   ========================================================================== */
+.sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 12px;
+    flex-wrap: wrap;
+}
+
+.sort-bar select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+}
+
+.person-amount {
+    margin-top: 6px;
+    font-size: 1.1em;
+    color: var(--accent-gold);
+}

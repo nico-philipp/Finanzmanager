@@ -14,7 +14,7 @@
             <div class="menu-wrapper">
                 <button class="menu-toggle" id="menuToggle">⋯</button>
                 <div class="dropdown-menu" id="dropdownMenu">
-                    <button class="dropdown-item">⚙️ Settings</button>
+                    <button class="dropdown-item" onclick="openSettings()">⚙️ Settings</button>
                     <div class="dropdown-divider"></div>
                     <button class="dropdown-item danger" onclick="logout()">Logout</button>
                 </div>
@@ -260,6 +260,46 @@
             </div>
         </div>
         <!-- #endregion ConfirmDeleteDebtModal -->
+
+        <!--#region ChangePasswordModal-->
+        <div id="ChangePasswordModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Passwort ändern</h3>
+                <form id="change-password-form" onsubmit="changePassword(event)">
+                    <div class="form-group">
+                        <label for="cp-current">Aktuelles Passwort</label>
+                        <input type="password" id="cp-current" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="cp-new">Neues Passwort (mind. 12 Zeichen)</label>
+                        <input type="password" id="cp-new" required minlength="12" />
+                    </div>
+                    <div class="form-group">
+                        <label for="cp-repeat">Neues Passwort wiederholen</label>
+                        <input type="password" id="cp-repeat" required minlength="12" />
+                        <span
+                            class="password-toggle-link"
+                            onclick="
+                                togglePasswordVisibility('cp-new', this);
+                                togglePasswordVisibility('cp-repeat', this);
+                            "
+                            >Passwörter anzeigen</span
+                        >
+                    </div>
+                    <div class="modal-buttons">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="closeModal('ChangePasswordModal')"
+                        >
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="btn-success">Ändern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!--#endregion ChangePasswordModal-->
 
         <!--#region AuthModal-->
         <div id="AuthModal" class="modal hidden">

@@ -498,8 +498,15 @@ async function login() {
             showRateLimitCountdown(seconds);
         } else {
             // Fehlerbehandlung, falls Server-Antwort nicht OK (z.B. 401 Unauthorized)
-            const errorData = await response.json();
-            let errorMsg = errorData.detail || errorData.message || JSON.stringify(errorData);
+            const errorText = await response.text();
+            let errorData;
+            try {
+                errorData = JSON.parse(errorText);
+            } catch (e) {
+                errorData = { message: errorText || `HTTP Fehler ${response.status}` };
+            }
+            const errorMsg =
+                errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
             alert(`Fehler: ${errorMsg}`);
         }
     } catch (error) {
@@ -553,6 +560,63 @@ async function register() {
         alert('Netzwerk-Fehler: ' + error.message);
     }
 }
+
+//#region PASSWORT ÄNDERN
+function openSettings() {
+    document.getElementById('dropdownMenu').classList.remove('open');
+    openModal('ChangePasswordModal');
+}
+
+async function changePassword(event) {
+    event.preventDefault();
+
+    const currentPassword = document.getElementById('cp-current').value;
+    const newPassword = document.getElementById('cp-new').value;
+    const repeatPassword = document.getElementById('cp-repeat').value;
+
+    if (newPassword !== repeatPassword) {
+        alert('Die neuen Passwörter stimmen nicht überein.');
+        return;
+    }
+
+    if (newPassword === currentPassword) {
+        alert('Das neue Passwort muss sich vom alten unterscheiden.');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/change-password`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getToken()}`,
+            },
+            body: JSON.stringify({ currentPassword, newPassword }),
+        });
+
+        const responseText = await response.text();
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch (e) {
+            data = { message: responseText };
+        }
+
+        if (!response.ok) {
+            const errorMsg = data.message || data.title || `HTTP Fehler ${response.status}`;
+            alert('Fehler: ' + errorMsg);
+            return;
+        }
+
+        closeModal('ChangePasswordModal');
+        document.getElementById('change-password-form').reset();
+        alert('Passwort wurde geändert. Bitte melde dich mit dem neuen Passwort erneut an.');
+        logout();
+    } catch (error) {
+        alert('Netzwerk-Fehler: ' + error.message);
+    }
+}
+//#endregion
 
 function logout() {
     document.getElementById('dropdownMenu').classList.remove('open');

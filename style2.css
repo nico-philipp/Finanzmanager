@@ -1,1066 +1,1030 @@
+const API_BASE = 'https://api.pottanker.de';
+const API_TEST = 'https://dev.pottanker.de';
+
+let currentUserId = null;
+let currentPersonId = null; // Globale Variable, um die aktuelle Person zu speichern
+let currentPersonName = null; // Globale Variable, um den aktuellen Personennamen zu speichern
+let currentDebtId = null; // Globale Variable, um die aktuelle Schuld zu speichern
+let currentDeletePersonId = null; // Globale Variable, um die aktuelle Person für das Löschen zu speichern
+let currentDeleteDebtId = null; // Globale Variable, um die aktuelle Schuld für das Löschen zu speichern
+let rateLimitInterval = null; // Globale Variable für das Rate-Limit-Intervall
+
+document.addEventListener('DOMContentLoaded', () => {
+    const token = getToken(); // Nutzt die neue Hilfsfunktion
+    if (!token) {
+        openModal('AuthModal');
+    } else {
+        loadFinancesFromDB();
+    }
+});
+
+document.getElementById('menuToggle').addEventListener('click', () => {
+    document.getElementById('dropdownMenu').classList.toggle('open');
+});
+
+document.addEventListener('click', (event) => {
+    const menuWrapper = document.querySelector('.menu-wrapper');
+    if (!menuWrapper.contains(event.target)) {
+        document.getElementById('dropdownMenu').classList.remove('open');
+    }
+});
+
+//#region Hilfsfunktionen
 /* ==========================================================================
-   1. FARBPALETTE & BASIS-SETUP
+   0. HILFSFUNKTIONEN
    ========================================================================== */
-:root,
-:root[data-theme='dark'] {
-    --bg-color: #0b131a;
-    --card-bg: #11222c;
-    --border-color: #1a3a4b;
-    --text-color: #e0e1dd;
-    --accent-gold: #cca43b;
-    --accent-gold-hover: #e0a96d;
-    --text-muted: #8d99ae;
-    --text-danger: #950606;
-    --danger-accent: #ff4c4c;
-    --success-accent: #4ce079;
-    --text-success: #0a6b2e;
-    --app-box-shadow: rgba(0, 0, 0, 0.3);
-    --app-hover-box-shadow: rgba(204, 164, 59, 0.15);
-    --app-img-dropshadow: rgba(0, 0, 0, 0.2);
-    --btn-primary-hover-shadow: rgba(204, 164, 59, 0.15);
-    --btn-danger-hover-shadow: rgba(255, 76, 76, 0.15);
-    --danger-tint: rgba(224, 92, 92, 0.1);
-    --success-tint: rgba(76, 199, 122, 0.1);
-    --secondary-text-color: rgba(255, 255, 255, 0.7);
-    --secondary-border-color: rgba(255, 255, 255, 0.2);
-    --secondary-tint: rgba(255, 255, 255, 0.05);
-    --secondary-hover-box-shadow: rgba(131, 130, 128, 0.15);
-    --secondary-hover-border: rgba(255, 255, 255, 0.4);
-    --modal-bg-color: rgba(0, 0, 0, 0.7);
-    --modal-content-box-shadow: rgba(0, 0, 0, 0.5);
+// Hilfsfunktion: Blendet alle Sektionen aus
+function hideAllSections() {
+    document.getElementById('SchuldenSection').classList.add('hidden');
+    document.getElementById('SchuldenDetailSection').classList.add('hidden');
+    document.getElementById('FinanzSection').classList.add('hidden');
+
+    const mainDashboard = document.querySelector('body > .app-container:not([id])');
+    const mainSubtitle = document.querySelector('.subtitle');
+
+    if (mainDashboard) mainDashboard.classList.add('hidden');
+    if (mainSubtitle) mainSubtitle.classList.add('hidden');
 }
 
-/* ==========================================================================
-   HEADER & WRAPPER OPTIMIERUNG
-   ========================================================================== */
-.app-header {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
+// Hilfsfunktion: Vereinfacht den API Aufruf
+async function authorizedFetch(endpoint, method = 'GET', body = null) {
+    const token = getToken();
 
-.menu-wrapper {
-    position: absolute;
-    top: -20px;
-    right: 0px;
-    z-index: 100;
-}
+    if (!token) {
+        console.warn('Kein Token gefunden - Weiterleitung zum Login');
+        openModal('AuthModal');
+        return Promise.reject(new Error('Nicht authentifiziert'));
+    }
 
-.hidden {
-    display: none !important;
-}
+    const options = {
+        method: method,
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    };
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+    if (body !== null && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+    }
 
-body {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    padding: 40px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-}
+    try {
+        const response = await fetch(`${API_BASE}/api/Schuldenbuch/${endpoint}`, options);
 
-/* ==========================================================================
-   LOGO
-   ========================================================================== */
-.logo {
-    width: 90px;
-    height: auto;
-    margin-bottom: 35px;
-    transition:
-        transform 0.2s ease,
-        filter 0.2s ease;
-}
+        if (response.status === 429) {
+            const retryAfter = response.headers.get('Retry-After');
+            const seconds = retryAfter ? parseInt(retryAfter, 10) : null;
 
-/* Gilt NUR für Desktop-Geräte mit einer echten Maus.
-   Smartphones ignorieren diesen gesamten Block!
-*/
-@media (hover: hover) and (pointer: fine) {
-    .home-logo:hover {
-        transform: scale(1.05);
-        filter: drop-shadow(0 0 15px var(--accent-gold));
-        cursor: pointer;
+            const message = seconds
+                ? `Zu viele Anfragen. Bitte warte noch ${seconds} Sekunden.`
+                : 'Zu viele Anfragen. Bitte warte kurz und versuch es erneut.';
+
+            throw new Error(message);
+        }
+
+        if (response.status === 401) {
+            handleSessionExpired();
+            const sessionError = new Error('Sitzung abgelaufen.');
+            sessionError.sessionExpired = true;
+            throw sessionError;
+        }
+
+        if (!response.ok) {
+            let errorMsg = `Fehler ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMsg = errorData.message || errorData.title || errorData.detail || errorMsg;
+            } catch (e) {}
+            throw new Error(errorMsg);
+        }
+
+        if (response.status === 204) return null;
+
+        return await response.json();
+    } catch (error) {
+        console.error(`API Fehler bei ${method} ${endpoint}:`, error);
+        throw error;
     }
 }
 
-/* Für alle Geräte (inkl. Mobile): Ein kurzer, nativer Touch-Effekt.
-   Das Logo drückt sich beim Tippen minimal ein und wird beim Loslassen SOFORT wieder normal.
-*/
-.home-logo:active {
-    transform: scale(0.96);
+function escapeHtml(text) {
+    if (!text) return '';
+    return text
+        .toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
 
-/* ==========================================================================
-   HEADER
-   ========================================================================== */
-h1 {
-    font-size: clamp(1.8rem, 5vw, 2.5rem);
-    color: var(--accent-gold);
-    font-weight: 300;
-    text-align: center;
-    margin-top: 20px;
-    margin-bottom: 10px;
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount);
 }
 
-.subtitle {
-    text-align: center;
-    font-size: 0.9rem;
-    letter-spacing: 2px;
-    color: var(--text-muted);
-    margin-bottom: 40px;
-    width: 100%;
-    max-width: 600px;
-}
+function togglePasswordVisibility(inputId, linkElement) {
+    const passwordInput = document.getElementById(inputId);
 
-.subtitle h2 {
-    font-size: 1.1rem;
-    font-weight: 400;
-}
-
-/* ==========================================================================
-   CONTAINER & GRID
-   ========================================================================== */
-.app-container {
-    width: 100%;
-    max-width: 800px;
-    margin-bottom: 40px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 260px));
-    width: 100%;
-    gap: 10px;
-    justify-content: center;
-}
-
-/* ==========================================================================
-   CARDS
-   ========================================================================== */
-.app {
-    width: 100%;
-    max-width: 260px;
-    margin: 0 auto;
-    background-color: var(--card-bg);
-    border: 2px solid var(--border-color);
-    border-radius: 20px;
-    padding: 35px 24px;
-    cursor: pointer;
-    user-select: none;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    text-align: center;
-    min-height: 280px;
-    box-shadow: 0 4px 15px var(--app-box-shadow);
-}
-
-.app-schulden {
-    cursor: default;
-}
-
-.app:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px var(--app-hover-box-shadow);
-    border-color: var(--accent-gold);
-}
-
-.app h3 {
-    color: var(--text-color);
-    font-size: 1.4rem;
-    font-weight: 400;
-}
-
-.app img {
-    max-width: 120px;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 8px var(--app-img-dropshadow));
-}
-
-/* ==========================================================================
-   LOADING STATE
-   ========================================================================== */
-.loading {
-    text-align: center;
-    padding: 40px;
-    color: var(--text-muted);
-    grid-column: 1 / -1;
-    opacity: 0;
-    animation:
-        fadeIn 1.5s ease forwards 0.15s,
-        pulse 1.5s ease-in-out infinite 0.4s;
-}
-
-.pulse-loading {
-    opacity: 0;
-    animation:
-        fadeIn 1.5s ease forwards 0.15s,
-        pulse 1.5s ease-in-out infinite 0.4s;
-}
-
-@keyframes fadeIn {
-    to {
-        opacity: 1;
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        linkElement.innerText = 'Passwort ausblenden';
+    } else {
+        passwordInput.type = 'password';
+        linkElement.innerText = 'Passwort anzeigen';
     }
 }
 
-@keyframes pulse {
-    0%,
-    100% {
-        opacity: 0.5;
+function getToken() {
+    return localStorage.getItem('token') || sessionStorage.getItem('token');
+}
+
+//#endregion
+
+//#region Navigation
+/* ==========================================================================
+   1. NAVIGATION (ANSICHTEN UMSCHALTEN)
+   ========================================================================== */
+
+// Ebene 1: Zurück zum Dashboard
+function openDashboard() {
+    hideAllSections();
+
+    const mainDashboard = document.querySelector('body > .app-container:not([id])');
+    const mainSubtitle = document.querySelector('.subtitle');
+
+    if (mainDashboard) mainDashboard.classList.remove('hidden');
+    if (mainSubtitle) mainSubtitle.classList.remove('hidden');
+}
+
+// Ebene 2a: Schulden-Personenübersicht öffnen
+function openDebts() {
+    hideAllSections();
+    document.getElementById('SchuldenSection').classList.remove('hidden');
+    loadPersonsFromDB();
+}
+
+// Ebene 2b: Eigene Finanzen / Raten öffnen
+function openFinances() {
+    hideAllSections();
+    document.getElementById('FinanzSection').classList.remove('hidden');
+    loadFinancesFromDB();
+}
+
+//#endregion
+
+/* ==========================================================================
+   2. DYNAMISCHES LADEN & DB-SCHNITTSTELLEN
+   ========================================================================== */
+//#region Dynamisches Personen laden
+// Läuft beim Klick auf "Schuldenbuch"
+let cachedPersons = [];
+
+function initPersonSort() {
+    const saved = localStorage.getItem('personSort') || 'name-asc';
+    document.getElementById('person-sort').value = saved;
+}
+
+function changePersonSort(value) {
+    localStorage.setItem('personSort', value);
+    renderPersons();
+}
+
+function sortPersons(list) {
+    const [key, dir] = document.getElementById('person-sort').value.split('-');
+    const factor = dir === 'asc' ? 1 : -1;
+
+    return [...list].sort((a, b) => {
+        if (key === 'amount') {
+            return ((a.amount ?? 0) - (b.amount ?? 0)) * factor;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'de', { sensitivity: 'base' }) * factor;
+    });
+}
+
+function renderPersons() {
+    const container = document.getElementById('Schulden-Container');
+
+    if (cachedPersons.length === 0) {
+        container.innerHTML = '<div class="empty-state">Keine Personen gefunden.</div>';
+        return;
     }
-    50% {
-        opacity: 1;
+
+    container.innerHTML = '';
+
+    sortPersons(cachedPersons).forEach((person) => {
+        // Betrag erscheint erst, sobald der Server ihn mitschickt
+        const amountLine =
+            person.amount !== undefined
+                ? `<div class="person-amount">${Number(person.amount).toLocaleString('de-DE', {
+                      style: 'currency',
+                      currency: 'EUR',
+                  })}</div>`
+                : '';
+
+        const personCard = `
+            <div class="app" onclick="loadPersonDetails(${person.id}, '${escapeHtml(person.name)}')">
+                <h3>${escapeHtml(person.name)}</h3>
+                ${amountLine}
+                <div class="details">${escapeHtml(person.street)}, ${escapeHtml(person.zipCode)} ${escapeHtml(person.city)}</div>
+                <button class="btn btn-danger" onclick="openDeletePersonModal(event, ${person.id})">Löschen</button>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', personCard);
+    });
+}
+
+async function loadPersonsFromDB() {
+    console.log('DB-Aufruf: Lade alle Personen...');
+
+    const container = document.getElementById('Schulden-Container');
+    container.innerHTML = '<div class="loading">Lade Personen...</div>';
+
+    try {
+        initPersonSort();
+        cachedPersons = await authorizedFetch('Person');
+
+        // Betrag-Optionen nur anzeigen, wenn der Server Beträge liefert
+        const select = document.getElementById('person-sort');
+        const hasAmount = cachedPersons.some((p) => p.amount !== undefined);
+        select.querySelectorAll('[data-amount]').forEach((option) => {
+            option.hidden = !hasAmount;
+        });
+        if (select.value.startsWith('amount') && !hasAmount) {
+            select.value = 'name-asc';
+            localStorage.setItem('personSort', 'name-asc');
+        }
+
+        renderPersons();
+    } catch (error) {
+        console.error('Fehler beim Laden der Personen:', error);
+        container.innerHTML =
+            '<div class="error-state">Fehler beim Laden der Daten vom Server.</div>';
     }
 }
+//#endregion
 
-#Schulden-Container .app,
-#Personen-Schulden-Container .app {
-    animation: fadeIn 0.25s ease;
-}
+//#region Dynamisches Laden der Schulden einer Person
+// Ebene 3: Läuft beim Klick auf eine Personenkachel
+async function loadPersonDetails(personId) {
+    currentPersonId = personId;
+    hideAllSections();
 
-/* ==========================================================================
-   BUTTONS
-   ========================================================================== */
-.btn-primary {
-    max-width: 180px;
-    padding: 10px;
-    background-color: var(--card-bg);
-    border-radius: 10px;
-    color: var(--text-color);
-    font-size: 16px;
-    border: 1px solid var(--border-color);
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
+    document.getElementById('SchuldenDetailSection').classList.remove('hidden');
 
-.btn-primary:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px var(--btn-primary-hover-shadow);
-    border-color: var(--accent-gold);
-}
+    const titelEl = document.getElementById('CurrentPersonName');
+    titelEl.innerText = 'Lade Details...'; // Setzt den Titel auf "Lade Details..." während der Datenabfrage
+    titelEl.classList.add('pulse-loading'); // Optional: Füge eine Lade-Klasse hinzu, um visuelles Feedback zu geben
 
-.app .btn-danger {
-    max-width: 180px;
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--danger-accent);
-    border: 1px solid var(--border-color);
-    font-size: 16px;
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
+    const container = document.getElementById('Personen-Schulden-Container');
+    container.innerHTML = '<div class="loading">Lade Schulden...</div>';
 
-.btn-danger {
-    max-width: 180px;
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--danger-accent);
-    font-size: 16px;
-    border: 1px solid var(--danger-accent);
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
+    try {
+        const data = await authorizedFetch(`Person/${personId}`);
 
-.btn-danger:hover {
-    background: var(--danger-tint);
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px var(--btn-danger-hover-shadow);
-    border-color: var(--text-danger);
-}
+        const personObj = data.person;
 
-.btn-success {
-    max-width: 180px;
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--success-accent);
-    font-size: 16px;
-    border: 1px solid var(--success-accent);
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
+        if (personObj) {
+            // Namen setzen
+            titelEl.innerText = `Schulden von ${personObj.name}`;
+            titelEl.classList.remove('pulse-loading'); // Entfernt die Lade-Klasse, wenn die Daten geladen sind
 
-.btn-success:hover {
-    background: var(--success-tint);
-    border-color: var(--text-success);
-    transform: translateY(-6px);
-}
+            // Schulden-Array holen
+            const debts = personObj.debts || [];
 
-.btn-secondary {
-    max-width: 180px;
-    padding: 10px;
-    background: transparent;
-    color: var(--secondary-text-color);
-    border: 1px solid var(--secondary-border-color);
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
+            if (debts.length === 0) {
+                container.innerHTML = '<div class="empty-state">Keine Schulden gefunden.</div>';
+                return;
+            }
 
-.btn-secondary:hover {
-    background: var(--secondary-tint);
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px var(--secondary-hover-box-shadow);
-    border-color: var(--secondary-hover-border);
-}
-/* ==========================================================================
-   MODAL (STANDARD)
-   ========================================================================== */
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--modal-bg-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-}
+            container.innerHTML = '';
 
-.modal-content {
-    background-color: var(--card-bg);
-    color: var(--text-color);
-    padding: 30px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 500px;
-    box-shadow: 0 4px 20px var(--modal-content-box-shadow);
-    border: 1px solid var(--border-color);
-}
-
-.modal-content h3 {
-    margin-bottom: 20px;
-    font-size: 1.5rem;
-    color: var(--accent-gold);
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 25px;
-}
-
-.form-group label {
-    font-weight: bold;
-    font-size: 0.9rem;
-    text-align: left;
-}
-
-.form-group input {
-    padding: 10px;
-    border-radius: 4px;
-    border: 1px solid var(--border-color);
-    background-color: var(--card-bg);
-    color: var(--text-color);
-    font-size: 1rem;
-}
-
-.form-group input:focus {
-    outline: none;
-    border-color: var(--accent-gold);
-}
-
-.modal-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-/* ==========================================================================
-   CONFIRM MODAL (Z.B. LÖSCHEN)
-   ========================================================================== */
-.confirm-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--modal-bg-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-}
-
-.confirm-modal .modal-content {
-    background-color: var(--card-bg);
-    color: var(--text-color);
-    padding: 30px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 350px;
-    box-shadow: 0 4px 20px var(--modal-content-box-shadow);
-    border: 1px solid var(--danger-accent);
-}
-
-.confirm-modal .modal-content h3 {
-    margin-bottom: 20px;
-    font-size: 1.25rem;
-    color: var(--text-color);
-}
-
-.confirm-modal .modal-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-.auth-toggle-text {
-    text-align: center;
-    margin-top: 10px;
-    font-size: 0.85rem;
-    color: var(--text-color);
-}
-
-.auth-toggle-text a {
-    color: var(--accent-gold);
-    text-decoration: none;
-    font-weight: bold;
-    transition: color 0.2s;
-}
-
-.auth-toggle-text a:hover {
-    color: var(--accent-gold-hover);
-    text-decoration: underline;
-}
-
-/* ==========================================================================
-   SPEZIFISCHES TUNING FÜR DAS AUTH-MODAL (KOMPAKT-REGLEN)
-   ========================================================================== */
-
-/* Verengt gezielt NUR das Auth-Modal-Fenster auf max. 360px */
-#AuthModal .modal-content {
-    max-width: 360px;
-    padding: 20px 24px; /* Weniger verschwendeter Platz oben und unten */
-}
-
-#AuthModal .modal-content h3 {
-    text-align: center;
-    margin-bottom: 15px;
-}
-
-/* Lässt die Abstände innerhalb des Login-Formulars zusammenschrumpfen */
-#loginForm .form-group,
-#registerForm .form-group {
-    margin-bottom: 12px;
-    gap: 4px; /* Verringert den Abstand zwischen Label und Input */
-}
-
-/* Stylt den Umschalter-Link unter dem Passwort dezent */
-.password-toggle-link {
-    font-size: 0.75rem;
-    color: var(--accent-gold);
-    text-align: right;
-    cursor: pointer;
-    margin-top: 2px;
-}
-
-/* Sorgt dafür, dass die Checkbox-Reile nicht so stark nach unten drückt */
-#loginForm .checkbox-group {
-    margin-top: 4px;
-    margin-bottom: 16px;
-}
-
-/* Macht den Login-Button im Modal zu einem schicken Full-Width-Button */
-#loginForm .modal-buttons,
-#registerForm .modal-buttons {
-    width: 100%;
-}
-
-#loginForm .btn-primary,
-#registerForm .btn-primary {
-    width: 100%; /* Zieht den Button über die volle Breite */
-    padding: 11px;
-    font-size: 1rem;
-    font-weight: bold;
-}
-
-#loginForm .auth-toggle-text,
-#registerForm .auth-toggle-text {
-    margin-top: 15px;
-}
-
-/* ==========================================================================
-   TOAST (RATE LIMIT / FEHLER)
-   ========================================================================== */
-
-.rate-limit-inline {
-    background-color: #e05c5c;
-    color: white;
-    padding: 10px 16px;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    text-align: center;
-}
-
-.rate-limit-inline.hidden {
-    display: none;
-}
-
-/* ==========================================================================
-   LOGOUT TOAST
-   ========================================================================== */
-
-.logout-inline {
-    background-color: #3eb8c0;
-    color: white;
-    padding: 10px 16px;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    text-align: center;
-    opacity: 1;
-    transition: opacity 0.4s ease;
-}
-
-.logout-inline.hidden {
-    display: none;
-}
-
-.logout-inline.fade-out {
-    opacity: 0;
-}
-
-/* ==========================================================================
-   CUSTOM CHECKBOX („ANGEMELDET BLEIBEN“) CLEANUP
-   ========================================================================== */
-
-/* Die umschließende Gruppe braucht etwas Luft nach oben und unten */
-.checkbox-group {
-    margin-top: 15px;
-    margin-bottom: 20px;
-    display: flex; /* Erzwingt eine saubere Reihe */
-    justify-content: flex-start;
-}
-
-.checkbox-container {
-    display: flex;
-    align-items: center;
-    position: relative;
-    cursor: pointer;
-    font-size: 0.9rem;
-    color: var(--text-color);
-    user-select: none;
-    gap: 10px; /* Perfekter Abstand zwischen Box und Text */
-    width: 100%;
-}
-
-/* Die originale Browser-Checkbox unsichtbar machen, 
-   aber sie MUSS im Layout bleiben, damit sie klickbar ist */
-.checkbox-container input {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 18px;
-    width: 18px;
-    margin: 0;
-    z-index: 2; /* Liegt unsichtbar über unserer custom Box */
-}
-
-/* Unsere eigene, gestylte Box */
-.custom-checkbox {
-    width: 18px;
-    height: 18px;
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    display: inline-block;
-    flex-shrink: 0; /* Verhindert, dass die Box gequetscht wird */
-    position: relative;
-    transition:
-        background-color 0.2s,
-        border-color 0.2s;
-}
-
-/* Wenn die unsichtbare Checkbox gecheckt ist, färbe unsere Custom-Box gold */
-.checkbox-container input:checked ~ .custom-checkbox {
-    background-color: var(--accent-gold);
-    border-color: var(--accent-gold);
-}
-
-/* Das Häkchen (standardmäßig versteckt) */
-.custom-checkbox::after {
-    content: '';
-    position: absolute;
-    display: none;
-    left: 5px;
-    top: 2px;
-    width: 4px;
-    height: 8px;
-    border: solid #0b131a; /* Dunkles Häkchen auf goldenem Grund */
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-/* Zeige das Häkchen, wenn ausgewählt */
-.checkbox-container input:checked ~ .custom-checkbox::after {
-    display: block;
-}
-
-/* Desktop-Hover */
-@media (hover: hover) and (pointer: fine) {
-    .checkbox-container:hover input ~ .custom-checkbox {
-        border-color: var(--accent-gold);
+            // Kacheln rendern (mit debt.reason aus deinem Swagger)
+            debts.forEach((debt) => {
+                const personCard = `
+                    <div class="app app-schulden">
+                        <h3>${formatCurrency(debt.amount)}</h3>
+                        <div class="details">${escapeHtml(debt.reason || 'Kein Verwendungszweck')}</div>
+                        <button class="btn btn-danger" onclick="openDeleteDebtModal(${debt.id})">Löschen</button>
+                        <button class="btn btn-secondary" onclick="openUpdateDebtModal(${debt.id}, ${debt.amount})">Bearbeiten</button>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', personCard);
+            });
+        } else {
+            throw new Error('Personen-Objekt fehlt in der Server-Antwort');
+        }
+    } catch (error) {
+        console.error('Fehler beim Laden der Schulden:', error);
+        titelEl.innerText = 'Fehler beim Laden';
+        titelEl.classList.remove('pulse-loading');
+        container.innerHTML =
+            '<div class="error-state">Fehler beim Laden der Daten vom Server.</div>';
     }
 }
 
-/* ==========================================================================
-   PASSWORT TOGGLE LINK
-   ========================================================================== */
-.password-toggle-link {
-    display: inline-block;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    cursor: pointer;
-    text-align: left;
-    margin-top: 4px;
-    user-select: none;
-    transition: color 0.2s ease;
-    width: fit-content;
+//#endregion
+
+//#region Finanzen
+// Läuft beim Klick auf "Finanzen"
+function loadFinancesFromDB() {
+    console.log('DB-Aufruf: Lade eigene Finanzen & Raten...');
+    const container = document.getElementById('Finanzen-Container');
+
+    container.innerHTML = `
+        <div class="app">
+            <h3>Fitnessstudio</h3>
+            <div class="amount">29,90 €</div>
+            <div class="details">Monatlich (1. des Monats)</div>
+        </div>
+    `;
+}
+//#endregion
+
+//#region MODAL-FUNKTIONEN
+
+// Token weg, Login-Fenster mit Hinweis öffnen
+function handleSessionExpired() {
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+    clearUserViews();
+    updateCurrentUser();
+
+    const toast = document.getElementById('session-toast');
+    toast.textContent = 'Sitzung abgelaufen. Bitte melde dich erneut an.';
+    toast.classList.remove('hidden');
+
+    openModal('AuthModal');
 }
 
-.password-toggle-link:hover,
-.password-toggle-link:active {
-    color: var(--accent-gold);
-    text-decoration: underline;
-}
+// Benutzername aus dem JWT lesen (Claim: Name)
+function getUsernameFromToken() {
+    const token = getToken();
+    if (!token) return null;
 
-/* Der Toggle-Button (⋯) */
-/* ==========================================================================
-   DROPDOWN MENÜ (SMOOTH BUBBLE DELAY)
-   ========================================================================== */
-
-/* Der Toggle-Button (⋯) */
-.menu-toggle {
-    background: none !important;
-    border: none;
-    color: #c8a96e;
-    font-size: 24px;
-    cursor: pointer;
-    padding: 8px 12px;
-    border-radius: 8px;
-    transition:
-        background 0.15s ease,
-        transform 0.15s ease;
-    outline: none;
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* Klick-Effekt (Mobile & Desktop): Drückt sich ein und leuchtet kurz auf */
-.menu-toggle.clicked {
-    background: rgba(200, 169, 110, 0.25) !important;
-    transform: scale(0.92);
-}
-
-/* Hover-Effekt: Gilt AUSSCHLIESSLICH für Desktop mit Maus */
-@media (hover: hover) and (pointer: fine) {
-    .menu-toggle:hover {
-        background: rgba(200, 169, 110, 0.1) !important;
+    try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+        return (
+            payload.unique_name ||
+            payload.name ||
+            payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
+            null
+        );
+    } catch (e) {
+        return null;
     }
 }
 
-/* Das Dropdown im Gemini-Look */
-.dropdown-menu {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    min-width: 170px;
+function updateCurrentUser() {
+    const label = document.getElementById('current-user');
+    const name = getUsernameFromToken();
 
-    /* Transparentes Design */
-    background: rgba(11, 19, 26, 0.05);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    border: 1px solid rgba(200, 169, 110, 0.25);
-    border-radius: 14px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-    overflow: hidden;
-    padding: 6px;
-    z-index: 999;
-
-    /* Ausgangszustand vor der Animation */
-    opacity: 0;
-    visibility: hidden;
-    transform: scale(0);
-    transform-origin: top right;
+    label.textContent = name ? `Eingeloggt als ${name}` : '';
+    label.classList.toggle('hidden', !name);
 }
 
-/* Offener Zustand mit kontrollierter Verzögerung */
-.dropdown-menu.open {
-    visibility: visible;
-    /* animation-delay: 0.12s wartet, bis der Button-Klick vorbei ist, 
-     bevor die Blase explodiert */
-    animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards;
+// Alle Daten des aktuellen Users aus der Anzeige entfernen
+function clearUserViews() {
+    cachedPersons = [];
+    currentPersonId = null;
+    document.getElementById('Schulden-Container').innerHTML = '';
+    document.getElementById('Personen-Schulden-Container').innerHTML = '';
+    document.getElementById('Finanzen-Container').innerHTML = '';
 }
 
-/* Die Seifenblasen-Animation */
-@keyframes bubblePop {
-    0% {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-    70% {
-        transform: scale(1.03);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
+function hideSessionToast() {
+    document.getElementById('session-toast').classList.add('hidden');
 }
 
-/* Schließ-Animation: Schließt ohne Verzögerung sofort und weich */
-.dropdown-menu:not(.open) {
-    transition:
-        opacity 0.12s ease,
-        transform 0.12s ease,
-        visibility 0.12s;
+function showFormError(elementId, error) {
+    if (error.sessionExpired) return; // Login-Fenster übernimmt die Meldung
+
+    const el = document.getElementById(elementId);
+    el.textContent = error.message;
+    el.classList.remove('hidden');
 }
 
-/* Einzelne Menüpunkte */
-.dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 12px;
-    background: none;
-    border: none;
-    border-radius: 8px;
-    color: #e8e8e8;
-    font-size: 15px;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s ease;
+function clearFormError(elementId) {
+    const el = document.getElementById(elementId);
+    el.textContent = '';
+    el.classList.add('hidden');
 }
 
-.dropdown-item:hover {
-    background: rgba(62, 184, 192, 0.1);
+function clearAllFormErrors() {
+    document.querySelectorAll('.form-error').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+    });
 }
 
-.dropdown-item.danger {
-    color: #e05c5c;
+function showLogoutToast() {
+    const toast = document.getElementById('logout-toast');
+    toast.classList.remove('hidden', 'fade-out');
+
+    setTimeout(() => {
+        toast.classList.add('fade-out');
+        setTimeout(() => toast.classList.add('hidden'), 400);
+    }, 2000);
 }
 
-.dropdown-item.danger:hover {
-    background: rgba(224, 92, 92, 0.1);
-}
+function showRateLimitCountdown(seconds) {
+    const toast = document.getElementById('rate-limit-toast');
+    const submitBtn = document.getElementById('authSubmitBtn');
+    let remaining = seconds;
 
-.dropdown-divider {
-    height: 1px;
-    background: rgba(200, 169, 110, 0.15);
-    margin: 6px 4px;
-}
-
-/* ==========================================================================
-   VIEW HEADER (STANDARD / MOBIL BASIS)
-   ========================================================================== */
-.view-header {
-    display: grid;
-    grid-template-columns: 1fr;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 20px;
-    gap: 10px;
-    padding-bottom: 15px;
-}
-
-.view-header h3 {
-    font-size: clamp(1.2rem, 4vw, 2rem);
-    color: var(--accent-gold);
-    font-weight: 400;
-    text-align: center;
-    order: 1;
-}
-
-#add-entry-btn,
-#add-person-btn,
-#add-finance-btn {
-    order: 2;
-}
-
-.view-header button:first-child {
-    order: 3;
-}
-
-.view-header .btn-primary,
-.view-header .btn-secondary,
-.view-header .btn-danger,
-.view-header .btn-success {
-    width: 100%;
-    max-width: 220px;
-    height: 45px;
-    justify-self: center;
-}
-
-.view-header .header-placeholder {
-    display: none;
-}
-
-/* ==========================================================================
-   PASSWORT ANZEIGEN (TOGGLE EYE BRIGHTNESS)
-   ========================================================================== */
-
-/* Für Microsoft Edge */
-input[type='password']::-ms-reveal {
-    filter: invert(1) brightness(2); /* Dreht Schwarz zu Weiß um und macht es maximal hell */
-    cursor: pointer;
-}
-
-/* Für Google Chrome, Opera und Safari */
-input[type='password']::-webkit-credentials-automfill-button,
-input[type='password']::-webkit-contacts-auto-fill-button {
-    filter: invert(1) brightness(2);
-}
-
-/* Falls du ein eigenes Icon/Button im HTML hast (z.B. ein <span> oder <button>) */
-.password-toggle-btn {
-    color: #ffffff !important; /* Erzwingt klares Weiß */
-    opacity: 0.9;
-    cursor: pointer;
-}
-
-/* ==========================================================================
-   DESKTOP ERWEITERUNGEN (AB 769px)
-   ========================================================================== */
-@media (min-width: 769px) {
-    .view-header {
-        grid-template-columns: 160px 1fr 160px;
-        border-bottom: 1px solid var(--border-color);
-        gap: 0;
+    if (rateLimitInterval) {
+        clearInterval(rateLimitInterval);
     }
 
-    .view-header h3 {
-        order: initial;
+    const updateText = () => {
+        toast.textContent = `Zu viele Anfragen. Bitte warte noch ${remaining} Sekunden.`;
+    };
+
+    toast.classList.remove('hidden');
+    submitBtn.disabled = true;
+    updateText();
+
+    rateLimitInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+            clearInterval(rateLimitInterval);
+            toast.classList.add('hidden');
+            submitBtn.disabled = false;
+        } else {
+            updateText();
+        }
+    }, 1000);
+}
+
+function openModal(modalId) {
+    clearAllFormErrors();
+    document.getElementById(modalId).classList.remove('hidden');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+}
+
+//#endregion
+
+//#region Delete Person Modal öffnen
+function openDeletePersonModal(event, personId) {
+    clearAllFormErrors();
+    event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
+    currentDeletePersonId = personId; // Speichert die aktuelle Person-ID in der globalen Variable
+    openModal('ConfirmDeletePersonModal');
+}
+//#endregion
+
+//#region Delete Debt Modal öffnen
+function openDeleteDebtModal(debtId) {
+    clearAllFormErrors();
+    currentDeleteDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
+    openModal('ConfirmDeleteDebtModal');
+}
+//#endregion
+
+//#region Update Debt Modal öffnen
+function openUpdateDebtModal(debtId) {
+    clearAllFormErrors();
+    currentDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
+    document.getElementById('update-debt-id').value = debtId; // Setzt die Schuld-ID im versteckten Input-Feld
+    openModal('UpdateDebtModal');
+}
+
+//#endregion
+
+//#region PERSONEN-HINZUFÜGEN
+async function savePerson(event) {
+    event.preventDefault();
+
+    const personData = {
+        name: document.getElementById('person-name').value,
+        street: document.getElementById('street').value,
+        zipcode: document.getElementById('ZipCode').value,
+        city: document.getElementById('city').value,
+    };
+
+    clearFormError('person-error');
+
+    try {
+        await authorizedFetch('Person', 'POST', personData);
+        console.log('Person erfolgreich gespeichert');
+        closeModal('AddPersonModal');
+        loadPersonsFromDB();
+        document.getElementById('add-person-form').reset();
+    } catch (error) {
+        console.error('Fehler beim Speichern der Person:' + error.message);
+        showFormError('person-error', error);
+    }
+}
+//#endregion
+
+//#region SCHULD-HINZUFÜGEN
+async function saveEntry(event) {
+    event.preventDefault();
+
+    if (currentPersonId === null) {
+        console.error('Keine Person ausgewählt.');
+        alert('Keine Person ausgewählt.');
+        return;
     }
 
-    #add-entry-btn,
-    #add-person-btn,
-    #add-finance-btn {
-        order: initial;
-    }
+    const entryData = {
+        personId: currentPersonId,
+        amount: document.getElementById('entry-amount').value,
+        description: document.getElementById('entry-purpose').value, // Im HTML heißt die ID 'entry-purpose'
+    };
 
-    .view-header button:first-child {
-        order: initial;
-    }
+    console.log('Sende Payload an API:', JSON.stringify(entryData));
 
-    .view-header .btn-primary,
-    .view-header .btn-secondary,
-    .view-header .btn-danger,
-    .view-header .btn-success {
-        min-width: 140px;
-        width: 100%;
-        max-width: 160px;
-    }
+    clearFormError('entry-error');
 
-    .view-header .header-placeholder {
-        display: block;
-        min-width: 140px;
-        width: 100%;
-        max-width: 160px;
+    try {
+        await authorizedFetch('Debt', 'POST', entryData);
+        console.log('Schuld erfolgreich gespeichert');
+        closeModal('AddEntryModal');
+        document.getElementById('add-entry-form').reset();
+
+        loadPersonDetails(currentPersonId);
+    } catch (error) {
+        console.error('Fehler beim Speichern der Schuld:' + error.message);
+        showFormError('entry-error', error);
+    }
+}
+//#endregion
+
+//#region SCHULD LÖSCHEN
+async function deleteDebt() {
+    clearFormError('confirm-debt-error');
+
+    try {
+        await authorizedFetch(`Debt/${currentDeleteDebtId}`, 'DELETE');
+        console.log('Schuld erfolgreich gelöscht');
+        closeModal('ConfirmDeleteDebtModal');
+        loadPersonDetails(currentPersonId);
+    } catch (error) {
+        console.error('Fehler beim Löschen:' + error.message);
+        showFormError('confirm-debt-error', error);
+    } finally {
+        currentDeleteDebtId = null;
     }
 }
 
-.settings-content {
-    max-width: 720px;
-    width: 95%;
-}
-.settings-layout {
-    display: flex;
-    gap: 16px;
-    min-height: 240px;
-}
-.settings-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 150px;
-    padding-right: 12px;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-}
-.settings-nav-item {
-    background: none;
-    border: none;
-    color: inherit;
-    text-align: left;
-    padding: 8px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-.settings-nav-item.active {
-    background: rgba(212, 175, 55, 0.15);
-    color: #d4af37;
-}
-.settings-panels {
-    flex: 1;
-}
-@media (max-width: 600px) {
-    .settings-layout {
-        flex-direction: column;
-    }
-    .settings-nav {
-        flex-direction: row;
-        border-right: none;
-        padding: 0 0 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+//#endregion
+
+//#region PERSON LÖSCHEN
+async function deletePerson(event) {
+    event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
+    clearFormError('confirm-person-error');
+
+    try {
+        await authorizedFetch(`Person/${currentDeletePersonId}`, 'DELETE');
+        console.log('Person erfolgreich gelöscht');
+        closeModal('ConfirmDeletePersonModal');
+        loadPersonsFromDB();
+    } catch (error) {
+        console.error('Fehler beim Löschen:' + error.message);
+        showFormError('confirm-person-error', error);
+    } finally {
+        currentDeletePersonId = null; // Setzt die globale Variable zurück
     }
 }
 
-/* ==========================================================================
-   HELLES SCHEMA
-   ========================================================================== */
-:root[data-theme='light'] {
-    color-scheme: light;
-    --bg-color: #f4f1ea;
-    --card-bg: #ffffff;
-    --border-color: #d8d2c4;
-    --text-color: #1d2a33;
-    --accent-gold: #9a7420;
-    --accent-gold-hover: #b5862e;
-    --text-muted: #5b6573;
-    --text-danger: #b00020;
-    --danger-accent: #d63a3a;
-    --success-accent: #1f9d55;
-    --text-success: #0a6b2e;
-    --app-box-shadow: rgba(0, 0, 0, 0.08);
-    --app-hover-box-shadow: rgba(154, 116, 32, 0.2);
-    --app-img-dropshadow: rgba(0, 0, 0, 0.1);
-    --btn-primary-hover-shadow: rgba(154, 116, 32, 0.2);
-    --btn-danger-hover-shadow: rgba(214, 58, 58, 0.2);
-    --danger-tint: rgba(214, 58, 58, 0.08);
-    --success-tint: rgba(31, 157, 85, 0.08);
-    --secondary-text-color: rgba(29, 42, 51, 0.75);
-    --secondary-border-color: rgba(29, 42, 51, 0.2);
-    --secondary-tint: rgba(29, 42, 51, 0.04);
-    --secondary-hover-box-shadow: rgba(0, 0, 0, 0.1);
-    --secondary-hover-border: rgba(29, 42, 51, 0.4);
-    --modal-bg-color: rgba(0, 0, 0, 0.4);
-    --modal-content-box-shadow: rgba(0, 0, 0, 0.15);
+//#endregion
+
+//#region SCHULD AKTUALISIEREN
+async function updateDebt(event) {
+    event.preventDefault();
+
+    const debtId = currentDebtId; // Verwendet die globale Variable, die beim Öffnen des Modals gesetzt wurde
+    const updatedAmount = document.getElementById('update-debt-amount').value;
+    clearFormError('update-debt-error');
+
+    try {
+        await authorizedFetch(`Debt/${debtId}`, 'PUT', { Amount: updatedAmount });
+        console.log('Schuld erfolgreich aktualisiert');
+        closeModal('UpdateDebtModal');
+
+        loadPersonDetails(currentPersonId);
+        currentDebtId = null;
+        document.getElementById('update-debt-amount').value = '';
+    } catch (error) {
+        console.error('Fehler beim Aktualisieren:' + error.message);
+        showFormError('update-debt-error', error);
+    }
+}
+//#endregion
+
+//#region Authentifizieren
+async function login() {
+    const username = document.getElementById('authUsername').value;
+    const password = document.getElementById('authPassword').value;
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+        });
+
+        if (response.ok) {
+            const data = await response.json(); // <-- WICHTIG
+            const rememberMe = document.getElementById('authRememberMe').checked;
+            if (rememberMe) {
+                localStorage.setItem('token', data.token);
+            } else {
+                sessionStorage.setItem('token', data.token);
+            }
+
+            clearUserViews();
+
+            updateCurrentUser();
+
+            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+
+                loadPersonsFromDB();
+
+            }
+
+            hideSessionToast();
+
+            closeModal('AuthModal');
+            document.getElementById('authUsername').value = '';
+            document.getElementById('authPassword').value = '';
+        } else if (response.status === 429) {
+            const retryAfter = response.headers.get('Retry-After');
+            const seconds = retryAfter ? parseInt(retryAfter, 10) : 60;
+            showRateLimitCountdown(seconds);
+        } else {
+            // Fehlerbehandlung, falls Server-Antwort nicht OK (z.B. 401 Unauthorized)
+            const errorText = await response.text();
+            let errorData;
+            try {
+                errorData = JSON.parse(errorText);
+            } catch (e) {
+                errorData = { message: errorText || `HTTP Fehler ${response.status}` };
+            }
+            const errorMsg = errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
+            alert(`Fehler: ${errorMsg}`);
+        }
+    } catch (error) {
+        // Netzwerk- oder sonstige Laufzeitfehler abfangen
+        alert(`Fehler: ${error}`);
+    }
 }
 
-/* ==========================================================================
-   SORTIERUNG & BETRAG
-   ========================================================================== */
-.sort-bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    width: 100%;
-    margin: 0 0 12px;
-    flex-wrap: wrap;
+async function register() {
+    const username = document.getElementById('authUsername').value;
+    const password = document.getElementById('authPassword').value;
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+        });
+
+        // 1. Hole den Text ODER das JSON einmalig aus der Antwort
+        // Wir lesen den Body hier als Text, damit wir ihn sicher parsen können
+        const responseText = await response.text();
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch (e) {
+            data = { message: responseText };
+        }
+
+        if (!response.ok) {
+            // Fehlermeldung anzeigen
+            const errorMsg =
+                data.detail || data.title || data.message || `HTTP Fehler ${response.status}`;
+            alert('Fehler: ' + errorMsg);
+        } else {
+            // Erfolg
+            currentUserId = data.id;
+            const rememberMe = document.getElementById('authRememberMe').checked;
+            if (rememberMe) {
+                localStorage.setItem('token', data.token);
+            } else {
+                sessionStorage.setItem('token', data.token);
+            }
+
+            console.log('Token gespeichert');
+            clearUserViews();
+            updateCurrentUser();
+            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+                loadPersonsFromDB();
+            }
+            hideSessionToast();
+            closeModal('AuthModal');
+            document.getElementById('authUsername').value = '';
+            document.getElementById('authPassword').value = '';
+        }
+    } catch (error) {
+        alert('Netzwerk-Fehler: ' + error.message);
+    }
 }
 
-.sort-bar select {
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-    color: var(--text-color);
+//#region PASSWORT ÄNDERN
+function openSettings() {
+    document.getElementById('dropdownMenu').classList.remove('open');
+
+    // Felder leeren, damit kein Browser-Autofill alte Werte hineinschreibt
+    document.getElementById('change-password-form').reset();
+    document.getElementById('cp-current').value = '';
+    document.getElementById('cp-new').value = '';
+    document.getElementById('cp-repeat').value = '';
+
+    showSettingsPanel('panel-password', document.querySelector('.settings-nav-item'));
+    openModal('SettingsModal');
 }
 
-.person-amount {
-    margin-top: 6px;
-    font-size: 1.1em;
-    color: var(--accent-gold);
+function showSettingsPanel(panelId, navButton) {
+    document.querySelectorAll('.settings-panel').forEach((panel) => panel.classList.add('hidden'));
+    document.querySelectorAll('.settings-nav-item').forEach((btn) => btn.classList.remove('active'));
+
+    document.getElementById(panelId).classList.remove('hidden');
+    if (navButton) navButton.classList.add('active');
+
+    if (panelId === 'panel-export') renderExportOptions();
 }
 
-/* ==========================================================================
-   SETTINGS: KOPFZEILE MIT SCHLIESSEN
-   ========================================================================== */
-.settings-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+async function changePassword(event) {
+    event.preventDefault();
+
+    const currentPassword = document.getElementById('cp-current').value;
+    const newPassword = document.getElementById('cp-new').value;
+    const repeatPassword = document.getElementById('cp-repeat').value;
+
+    if (newPassword !== repeatPassword) {
+        alert('Die neuen Passwörter stimmen nicht überein.');
+        return;
+    }
+
+    if (newPassword === currentPassword) {
+        alert('Das neue Passwort muss sich vom alten unterscheiden.');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/change-password`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getToken()}`,
+            },
+            body: JSON.stringify({ currentPassword, newPassword }),
+        });
+
+        const responseText = await response.text();
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch (e) {
+            data = { message: responseText };
+        }
+
+        if (!response.ok) {
+            const errorMsg = data.message || data.title || `HTTP Fehler ${response.status}`;
+            alert('Fehler: ' + errorMsg);
+            return;
+        }
+
+        closeModal('SettingsModal');
+        document.getElementById('change-password-form').reset();
+        alert('Passwort wurde geändert. Bitte melde dich mit dem neuen Passwort erneut an.');
+        logout();
+    } catch (error) {
+        alert('Netzwerk-Fehler: ' + error.message);
+    }
+}
+//#endregion
+
+function logout() {
+    document.getElementById('dropdownMenu').classList.remove('open');
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+    clearUserViews();
+    updateCurrentUser();
+
+    start();
+    showLogoutToast();
 }
 
-.settings-close {
-    background: none;
-    border: none;
-    color: inherit;
-    font-size: 1.8rem;
-    line-height: 1;
-    padding: 0 6px;
-    cursor: pointer;
-    opacity: 0.7;
+function start() {
+    updateCurrentUser();
+    const token = localStorage.getItem('token');
+    if (!token) {
+        openModal('AuthModal');
+    } else {
+        loadFinancesFromDB();
+    }
 }
 
-.settings-close:hover {
-    opacity: 1;
+let authMode = 'login';
+
+function toggleAuthMode(event) {
+    event.preventDefault();
+    authMode = authMode === 'login' ? 'register' : 'login';
+
+    document.getElementById('authSubmitBtn').textContent =
+        authMode === 'login' ? 'Login' : 'Registrieren';
+    document.getElementById('authToggleText').innerHTML =
+        authMode === 'login'
+            ? 'Noch kein Konto? <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>'
+            : 'Bereits registriert? <a href="#" onclick="toggleAuthMode(event)">Zum Login</a>';
 }
 
-/* FORMULAR-FEHLER */
-.form-error {
-    color: var(--danger-accent);
-    margin: 8px 0;
-    font-size: 0.95em;
+function handleAuthSubmit(event) {
+    event.preventDefault();
+    if (authMode === 'login') {
+        login();
+    } else {
+        register();
+    }
 }
 
-/* DROPDOWN: EINGELOGGTER BENUTZER */
-.dropdown-user {
-    padding: 8px 12px;
-    font-size: 0.9em;
-    color: var(--secondary-text-color, #9aa4ad);
-    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+//#endregion
+
+//#region DARSTELLUNG
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
 }
 
-/* EXPORT-AUSWAHL */
-.export-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 8px;
+function initTheme() {
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('theme-select').value = saved;
 }
 
-.export-list {
-    max-height: 220px;
-    overflow-y: auto;
-    margin-bottom: 12px;
+initTheme();
+//#endregion
+
+//#region EXPORT
+// Holt zu jeder Person die Details (inkl. Schulden) und baut eine Liste für die Datei
+async function collectExportData(selectedIds) {
+    const allPersons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+    const persons = allPersons.filter((p) => selectedIds.includes(p.id));
+    const result = [];
+
+    for (const person of persons) {
+        const data = await authorizedFetch(`Person/${person.id}`);
+        const detail = data.person;
+
+        result.push({
+            name: detail.name,
+            street: detail.street,
+            zipCode: detail.zipCode,
+            city: detail.city,
+            amount: detail.amount,
+            debts: (detail.debts || []).map((d) => ({
+                amount: d.amount,
+                reason: d.reason,
+                date: d.date,
+            })),
+        });
+    }
+
+    return result;
 }
 
-.export-option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-    cursor: pointer;
+function csvCell(value) {
+    const text = value === undefined || value === null ? '' : String(value);
+    return `"${text.replace(/"/g, '""')}"`;
 }
+
+function formatCsvAmount(value) {
+    if (value === undefined || value === null) return '';
+    return Number(value).toFixed(2).replace('.', ',');
+}
+
+// Semikolon als Trenner und BOM am Anfang, damit Excel die Umlaute richtig liest
+function buildCsv(persons) {
+    const header = ['Name', 'Straße', 'PLZ', 'Ort', 'Gesamtbetrag', 'Betrag', 'Verwendungszweck', 'Datum'];
+    const empty = ['', '', '', '', ''];
+    const lines = [header.map(csvCell).join(';')];
+
+    persons.forEach((p) => {
+        lines.push('');
+        lines.push(
+            [p.name, p.street, p.zipCode, p.city, formatCsvAmount(p.amount), '', '', '']
+                .map(csvCell)
+                .join(';')
+        );
+
+        p.debts.forEach((d) => {
+            const date = new Date(d.date).toLocaleDateString('de-DE');
+            lines.push(
+                [...empty, formatCsvAmount(d.amount), d.reason, date].map(csvCell).join(';')
+            );
+        });
+    });
+
+    // Leerzeile vor der ersten Person entfernen
+    return '\uFEFF' + lines.join('\r\n').replace(/^\r\n/, '');
+}
+
+function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Checkboxen für alle Personen anzeigen, standardmäßig angehakt
+async function renderExportOptions() {
+    clearFormError('export-error');
+    const list = document.getElementById('export-persons');
+    list.innerHTML = '<div class="loading">Lade Personen...</div>';
+
+    try {
+        const persons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+
+        if (persons.length === 0) {
+            list.innerHTML = '<div class="empty-state">Keine Personen vorhanden.</div>';
+            return;
+        }
+
+        list.innerHTML = persons
+            .map(
+                (p) => `
+                <label class="export-option">
+                    <input type="checkbox" value="${p.id}" checked />
+                    <span>${escapeHtml(p.name)}</span>
+                </label>`
+            )
+            .join('');
+    } catch (error) {
+        console.error('Fehler beim Laden der Export-Auswahl:', error);
+        list.innerHTML = '';
+        showFormError('export-error', error);
+    }
+}
+
+// Alle anhaken, falls mindestens eine fehlt, sonst alle abwählen
+function toggleAllExportPersons() {
+    const boxes = [...document.querySelectorAll('#export-persons input[type="checkbox"]')];
+    const allChecked = boxes.length > 0 && boxes.every((box) => box.checked);
+    boxes.forEach((box) => (box.checked = !allChecked));
+}
+
+let pendingExportFormat = null;
+let pendingExportIds = [];
+
+// Schritt 1: Auswahl prüfen und Bestätigung anzeigen
+function exportData(format) {
+    clearFormError('export-error');
+
+    const selectedIds = [...document.querySelectorAll('#export-persons input:checked')].map((box) =>
+        Number(box.value)
+    );
+
+    if (selectedIds.length === 0) {
+        showFormError('export-error', new Error('Bitte mindestens eine Person auswählen.'));
+        return;
+    }
+
+    pendingExportFormat = format;
+    pendingExportIds = selectedIds;
+
+    const formatName = format === 'json' ? 'JSON' : 'CSV';
+    const personText = selectedIds.length === 1 ? '1 Person' : `${selectedIds.length} Personen`;
+    document.getElementById('export-confirm-text').textContent =
+        `${personText} als ${formatName} herunterladen?`;
+
+    document.getElementById('ConfirmExportModal').classList.remove('hidden');
+}
+
+// Schritt 2: nach Bestätigung wirklich exportieren
+async function confirmExport() {
+    const format = pendingExportFormat;
+    const ids = pendingExportIds;
+    closeModal('ConfirmExportModal');
+
+    try {
+        const persons = await collectExportData(ids);
+        const stamp = new Date().toISOString().slice(0, 10);
+
+        if (format === 'json') {
+            downloadFile(`schuldenbuch-${stamp}.json`, JSON.stringify(persons, null, 2), 'application/json');
+        } else {
+            downloadFile(`schuldenbuch-${stamp}.csv`, buildCsv(persons), 'text/csv;charset=utf-8');
+        }
+    } catch (error) {
+        console.error('Fehler beim Export:', error);
+        showFormError('export-error', error);
+    } finally {
+        pendingExportFormat = null;
+        pendingExportIds = [];
+    }
+}
+//#endregion

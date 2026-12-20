@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Finanz Manager</title>
         <link rel="icon" type="image/x-icon" href="bilder/favicon3.ico" />
-        <link rel="stylesheet" href="style2.css" />
+        <link rel="stylesheet" href="style2.css?v=4" />
         <link rel="manifest" href="manifest.webmanifest" />
     </head>
     <body>
@@ -406,6 +406,27 @@
         </div>
         <!--#endregion SettingsModal-->
 
+        <!--#region ConfirmExportModal-->
+        <div id="ConfirmExportModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Export starten?</h3>
+                <p id="export-confirm-text"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmExportModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-success" onclick="confirmExport()">
+                        Exportieren
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmExportModal-->
+
         <!--#region AuthModal-->
         <div id="AuthModal" class="modal hidden">
             <div class="modal-content">
@@ -451,6 +472,6 @@
         </div>
         <!--#endregion AuthModal-->
 
-        <script src="script.js" defer></script>
+        <script src="script.js?v=4" defer></script>
     </body>
 </html>

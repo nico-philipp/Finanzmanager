@@ -1004,3 +1004,27 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     font-size: 1.1em;
     color: var(--accent-gold);
 }
+
+/* ==========================================================================
+   SETTINGS: KOPFZEILE MIT SCHLIESSEN
+   ========================================================================== */
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.8rem;
+    line-height: 1;
+    padding: 0 6px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.settings-close:hover {
+    opacity: 1;
+}

@@ -171,37 +171,23 @@ function openFinances() {
 //#region Dynamisches Personen laden
 // Läuft beim Klick auf "Schuldenbuch"
 let cachedPersons = [];
-let personSort = { key: 'name', dir: 'asc' };
 
 function initPersonSort() {
-    personSort.key = localStorage.getItem('personSortKey') || 'name';
-    personSort.dir = localStorage.getItem('personSortDir') || 'asc';
-    document.getElementById('person-sort').value = personSort.key;
-    updateSortDirectionButton();
+    const saved = localStorage.getItem('personSort') || 'name-asc';
+    document.getElementById('person-sort').value = saved;
 }
 
-function updateSortDirectionButton() {
-    document.getElementById('sort-direction').textContent =
-        personSort.dir === 'asc' ? '↑ Aufsteigend' : '↓ Absteigend';
-}
-
-function changePersonSortKey(key) {
-    personSort.key = key;
-    localStorage.setItem('personSortKey', key);
-    renderPersons();
-}
-
-function togglePersonSortDirection() {
-    personSort.dir = personSort.dir === 'asc' ? 'desc' : 'asc';
-    localStorage.setItem('personSortDir', personSort.dir);
-    updateSortDirectionButton();
+function changePersonSort(value) {
+    localStorage.setItem('personSort', value);
     renderPersons();
 }
 
 function sortPersons(list) {
-    const factor = personSort.dir === 'asc' ? 1 : -1;
+    const [key, dir] = document.getElementById('person-sort').value.split('-');
+    const factor = dir === 'asc' ? 1 : -1;
+
     return [...list].sort((a, b) => {
-        if (personSort.key === 'amount') {
+        if (key === 'amount') {
             return ((a.amount ?? 0) - (b.amount ?? 0)) * factor;
         }
         return (a.name || '').localeCompare(b.name || '', 'de', { sensitivity: 'base' }) * factor;
@@ -250,11 +236,15 @@ async function loadPersonsFromDB() {
         initPersonSort();
         cachedPersons = await authorizedFetch('Person');
 
-        // Sortierung nach Betrag nur anbieten, wenn der Server Beträge liefert
+        // Betrag-Optionen nur anzeigen, wenn der Server Beträge liefert
+        const select = document.getElementById('person-sort');
         const hasAmount = cachedPersons.some((p) => p.amount !== undefined);
-        document.getElementById('sort-amount-option').hidden = !hasAmount;
-        if (personSort.key === 'amount' && !hasAmount) {
-            changePersonSortKey('name');
+        select.querySelectorAll('[data-amount]').forEach((option) => {
+            option.hidden = !hasAmount;
+        });
+        if (select.value.startsWith('amount') && !hasAmount) {
+            select.value = 'name-asc';
+            localStorage.setItem('personSort', 'name-asc');
         }
 
         renderPersons();

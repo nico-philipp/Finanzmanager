@@ -76,18 +76,12 @@
 
             <div class="sort-bar">
                 <label for="person-sort">Sortieren nach</label>
-                <select id="person-sort" onchange="changePersonSortKey(this.value)">
-                    <option value="name">Name</option>
-                    <option value="amount" id="sort-amount-option" hidden>Betrag</option>
+                <select id="person-sort" onchange="changePersonSort(this.value)">
+                    <option value="name-asc">Name aufsteigend</option>
+                    <option value="name-desc">Name absteigend</option>
+                    <option value="amount-asc" data-amount hidden>Betrag aufsteigend</option>
+                    <option value="amount-desc" data-amount hidden>Betrag absteigend</option>
                 </select>
-                <button
-                    type="button"
-                    id="sort-direction"
-                    class="btn-secondary"
-                    onclick="togglePersonSortDirection()"
-                >
-                    ↑ Aufsteigend
-                </button>
             </div>
 
             <div id="Schulden-Container" class="grid"></div>
@@ -280,7 +274,17 @@
         <!--#region SettingsModal-->
         <div id="SettingsModal" class="modal hidden">
             <div class="modal-content settings-content">
-                <h3>Settings</h3>
+                <div class="settings-header">
+                    <h3>Settings</h3>
+                    <button
+                        type="button"
+                        class="settings-close"
+                        onclick="closeModal('SettingsModal')"
+                        aria-label="Schließen"
+                    >
+                        ×
+                    </button>
+                </div>
 
                 <div class="settings-layout">
                     <nav class="settings-nav">

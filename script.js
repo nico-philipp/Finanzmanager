@@ -943,6 +943,12 @@ async function renderExportOptions() {
 
     try {
         const persons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+
+        if (persons.length === 0) {
+            list.innerHTML = '<div class="empty-state">Keine Personen vorhanden.</div>';
+            return;
+        }
+
         list.innerHTML = persons
             .map(
                 (p) => `
@@ -966,7 +972,11 @@ function toggleAllExportPersons() {
     boxes.forEach((box) => (box.checked = !allChecked));
 }
 
-async function exportData(format) {
+let pendingExportFormat = null;
+let pendingExportIds = [];
+
+// Schritt 1: Auswahl prüfen und Bestätigung anzeigen
+function exportData(format) {
     clearFormError('export-error');
 
     const selectedIds = [...document.querySelectorAll('#export-persons input:checked')].map((box) =>
@@ -978,8 +988,25 @@ async function exportData(format) {
         return;
     }
 
+    pendingExportFormat = format;
+    pendingExportIds = selectedIds;
+
+    const formatName = format === 'json' ? 'JSON' : 'CSV';
+    const personText = selectedIds.length === 1 ? '1 Person' : `${selectedIds.length} Personen`;
+    document.getElementById('export-confirm-text').textContent =
+        `${personText} als ${formatName} herunterladen?`;
+
+    document.getElementById('ConfirmExportModal').classList.remove('hidden');
+}
+
+// Schritt 2: nach Bestätigung wirklich exportieren
+async function confirmExport() {
+    const format = pendingExportFormat;
+    const ids = pendingExportIds;
+    closeModal('ConfirmExportModal');
+
     try {
-        const persons = await collectExportData(selectedIds);
+        const persons = await collectExportData(ids);
         const stamp = new Date().toISOString().slice(0, 10);
 
         if (format === 'json') {
@@ -990,6 +1017,9 @@ async function exportData(format) {
     } catch (error) {
         console.error('Fehler beim Export:', error);
         showFormError('export-error', error);
+    } finally {
+        pendingExportFormat = null;
+        pendingExportIds = [];
     }
 }
 //#endregion

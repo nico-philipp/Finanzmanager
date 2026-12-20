@@ -261,45 +261,82 @@
         </div>
         <!-- #endregion ConfirmDeleteDebtModal -->
 
-        <!--#region ChangePasswordModal-->
-        <div id="ChangePasswordModal" class="modal hidden">
-            <div class="modal-content">
-                <h3>Passwort ändern</h3>
-                <form id="change-password-form" onsubmit="changePassword(event)">
-                    <div class="form-group">
-                        <label for="cp-current">Aktuelles Passwort</label>
-                        <input type="password" id="cp-current" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="cp-new">Neues Passwort (mind. 12 Zeichen)</label>
-                        <input type="password" id="cp-new" required minlength="12" />
-                    </div>
-                    <div class="form-group">
-                        <label for="cp-repeat">Neues Passwort wiederholen</label>
-                        <input type="password" id="cp-repeat" required minlength="12" />
-                        <span
-                            class="password-toggle-link"
-                            onclick="
-                                togglePasswordVisibility('cp-new', this);
-                                togglePasswordVisibility('cp-repeat', this);
-                            "
-                            >Passwörter anzeigen</span
-                        >
-                    </div>
-                    <div class="modal-buttons">
+        <!--#region SettingsModal-->
+        <div id="SettingsModal" class="modal hidden">
+            <div class="modal-content settings-content">
+                <h3>Settings</h3>
+
+                <div class="settings-layout">
+                    <nav class="settings-nav">
                         <button
                             type="button"
-                            class="btn-secondary"
-                            onclick="closeModal('ChangePasswordModal')"
+                            class="settings-nav-item active"
+                            onclick="showSettingsPanel('panel-password', this)"
                         >
-                            Abbrechen
+                            Passwort ändern
                         </button>
-                        <button type="submit" class="btn-success">Ändern</button>
+                    </nav>
+
+                    <div class="settings-panels">
+                        <section id="panel-password" class="settings-panel">
+                            <form id="change-password-form" onsubmit="changePassword(event)">
+                                <div class="form-group">
+                                    <label for="cp-current">Aktuelles Passwort</label>
+                                    <input
+                                        type="password"
+                                        id="cp-current"
+                                        autocomplete="current-password"
+                                        required
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="cp-new">Neues Passwort (mind. 12 Zeichen)</label>
+                                    <input
+                                        type="password"
+                                        id="cp-new"
+                                        autocomplete="new-password"
+                                        minlength="12"
+                                        required
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="cp-repeat">Neues Passwort wiederholen</label>
+                                    <input
+                                        type="password"
+                                        id="cp-repeat"
+                                        autocomplete="new-password"
+                                        minlength="12"
+                                        required
+                                    />
+                                    <span
+                                        class="password-toggle-link"
+                                        onclick="
+                                            togglePasswordVisibility('cp-new', this);
+                                            togglePasswordVisibility('cp-repeat', this);
+                                        "
+                                        >Passwörter anzeigen</span
+                                    >
+                                </div>
+                                <div class="modal-buttons">
+                                    <button type="submit" class="btn-success">Ändern</button>
+                                </div>
+                            </form>
+                        </section>
                     </div>
-                </form>
+                </div>
+
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('SettingsModal')"
+                    >
+                        Schließen
+                    </button>
+                </div>
             </div>
         </div>
-        <!--#endregion ChangePasswordModal-->
+        <!--#endregion SettingsModal-->
 
         <!--#region AuthModal-->
         <div id="AuthModal" class="modal hidden">

@@ -346,12 +346,50 @@ function loadFinancesFromDB() {
 function handleSessionExpired() {
     localStorage.removeItem('token');
     sessionStorage.removeItem('token');
+    clearUserViews();
+    updateCurrentUser();
 
     const toast = document.getElementById('session-toast');
     toast.textContent = 'Sitzung abgelaufen. Bitte melde dich erneut an.';
     toast.classList.remove('hidden');
 
     openModal('AuthModal');
+}
+
+// Benutzername aus dem JWT lesen (Claim: Name)
+function getUsernameFromToken() {
+    const token = getToken();
+    if (!token) return null;
+
+    try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+        return (
+            payload.unique_name ||
+            payload.name ||
+            payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
+            null
+        );
+    } catch (e) {
+        return null;
+    }
+}
+
+function updateCurrentUser() {
+    const label = document.getElementById('current-user');
+    const name = getUsernameFromToken();
+
+    label.textContent = name ? `Eingeloggt als ${name}` : '';
+    label.classList.toggle('hidden', !name);
+}
+
+// Alle Daten des aktuellen Users aus der Anzeige entfernen
+function clearUserViews() {
+    cachedPersons = [];
+    currentPersonId = null;
+    document.getElementById('Schulden-Container').innerHTML = '';
+    document.getElementById('Personen-Schulden-Container').innerHTML = '';
+    document.getElementById('Finanzen-Container').innerHTML = '';
 }
 
 function hideSessionToast() {
@@ -599,6 +637,16 @@ async function login() {
                 sessionStorage.setItem('token', data.token);
             }
 
+            clearUserViews();
+
+            updateCurrentUser();
+
+            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+
+                loadPersonsFromDB();
+
+            }
+
             hideSessionToast();
 
             closeModal('AuthModal');
@@ -663,6 +711,11 @@ async function register() {
             }
 
             console.log('Token gespeichert');
+            clearUserViews();
+            updateCurrentUser();
+            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+                loadPersonsFromDB();
+            }
             hideSessionToast();
             closeModal('AuthModal');
             document.getElementById('authUsername').value = '';
@@ -750,12 +803,15 @@ function logout() {
     document.getElementById('dropdownMenu').classList.remove('open');
     localStorage.removeItem('token');
     sessionStorage.removeItem('token');
+    clearUserViews();
+    updateCurrentUser();
 
     start();
     showLogoutToast();
 }
 
 function start() {
+    updateCurrentUser();
     const token = localStorage.getItem('token');
     if (!token) {
         openModal('AuthModal');

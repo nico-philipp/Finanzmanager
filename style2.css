@@ -1035,3 +1035,11 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     margin: 8px 0;
     font-size: 0.95em;
 }
+
+/* DROPDOWN: EINGELOGGTER BENUTZER */
+.dropdown-user {
+    padding: 8px 12px;
+    font-size: 0.9em;
+    color: var(--secondary-text-color, #9aa4ad);
+    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+}

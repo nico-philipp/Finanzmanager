@@ -107,37 +107,6 @@ async function authorizedFetch(endpoint, method = 'GET', body = null) {
     }
 }
 
-function escapeHtml(text) {
-    if (!text) return '';
-    return text
-        .toString()
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function formatCurrency(amount) {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount);
-}
-
-function togglePasswordVisibility(inputId, linkElement) {
-    const passwordInput = document.getElementById(inputId);
-
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        linkElement.innerText = 'Passwort ausblenden';
-    } else {
-        passwordInput.type = 'password';
-        linkElement.innerText = 'Passwort anzeigen';
-    }
-}
-
-function getToken() {
-    return localStorage.getItem('token') || sessionStorage.getItem('token');
-}
-
 //#endregion
 
 //#region Navigation
@@ -215,7 +184,7 @@ function renderPersons() {
         // Betrag erscheint erst, sobald der Server ihn mitschickt
         const amountLine =
             person.amount !== undefined
-                ? `<div class="person-amount">Gesamt: ${Number(person.amount).toLocaleString('de-DE', {
+                ? `<div class="person-amount">${Number(person.amount).toLocaleString('de-DE', {
                       style: 'currency',
                       currency: 'EUR',
                   })}</div>`
@@ -890,50 +859,7 @@ async function collectExportData(selectedIds) {
     return result;
 }
 
-function csvCell(value) {
-    const text = value === undefined || value === null ? '' : String(value);
-    return `"${text.replace(/"/g, '""')}"`;
-}
-
-function formatCsvAmount(value) {
-    if (value === undefined || value === null) return '';
-    return Number(value).toFixed(2).replace('.', ',');
-}
-
 // Semikolon als Trenner und BOM am Anfang, damit Excel die Umlaute richtig liest
-function buildCsv(persons) {
-    const header = ['Name', 'Straße', 'PLZ', 'Ort', 'Gesamtbetrag', 'Betrag', 'Verwendungszweck', 'Datum'];
-    const rows = [header.map(csvCell).join(';')];
-
-    persons.forEach((p) => {
-        const base = [p.name, p.street, p.zipCode, p.city, formatCsvAmount(p.amount)];
-
-        if (p.debts.length === 0) {
-            rows.push([...base, '', '', ''].map(csvCell).join(';'));
-        }
-
-        p.debts.forEach((d) => {
-            const date = new Date(d.date).toLocaleDateString('de-DE');
-            rows.push([...base, formatCsvAmount(d.amount), d.reason, date].map(csvCell).join(';'));
-        });
-    });
-
-    return '\uFEFF' + rows.join('\r\n');
-}
-
-function downloadFile(filename, content, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 // Checkboxen für alle Personen anzeigen, standardmäßig angehakt
 async function renderExportOptions() {

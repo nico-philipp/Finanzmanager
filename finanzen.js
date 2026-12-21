@@ -68,7 +68,6 @@ function renderFinanceCard(entry) {
             ${total}
             <div class="details">Nächster Zahltag: ${nextDue}</div>
             ${remaining}
-            ${payments}
             ${lastDue}
             ${note}
             <button class="btn btn-danger" onclick="openDeleteFinanceModal(${entry.id})">Löschen</button>

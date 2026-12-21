@@ -1,6 +1,7 @@
 // API-Zugriff: Token, Anfragen und Fehlerbehandlung (ES-Modul)
 import { getToken } from './utils.js';
 import { openModal } from './modals.js';
+import { handleSessionExpired } from './auth.js';
 
 // Basis-URL der API
 export const API_BASE = 'https://api.pottanker.de';

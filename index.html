@@ -121,6 +121,15 @@
                 </button>
             </div>
 
+            <div class="sort-bar">
+                <label for="finance-sort">Sortieren nach</label>
+                <select id="finance-sort" onchange="changeFinanceSort(this.value)">
+                    <option value="nextDue">Nächster Zahltag</option>
+                    <option value="name">Bezeichnung A bis Z</option>
+                    <option value="rate">Rate, höchste zuerst</option>
+                </select>
+            </div>
+
             <div id="Finanzen-Container" class="grid"></div>
         </section>
         <!-- #endregion Finanzen -->

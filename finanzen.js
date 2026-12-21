@@ -4,6 +4,8 @@ import { openModal, closeModal, showFormError, clearFormError } from './modals.j
 import { escapeHtml, formatCurrency } from './utils.js';
 
 let currentFinanceDeleteId = null;
+let financeEntries = [];
+let financeSort = localStorage.getItem('financeSort') || 'nextDue';
 
 // Datum von 2027-01-15 nach 15.01.2027
 function formatDate(isoDate) {
@@ -11,19 +13,51 @@ function formatDate(isoDate) {
     return `${day}.${month}.${year}`;
 }
 
+function sortFinances(list) {
+    const copy = [...list];
+
+    if (financeSort === 'name') {
+        return copy.sort((a, b) => a.title.localeCompare(b.title, 'de', { sensitivity: 'base' }));
+    }
+
+    if (financeSort === 'rate') {
+        return copy.sort((a, b) => b.rate - a.rate);
+    }
+
+    // Standard: nächster Zahltag, Einträge ohne Termin ans Ende
+    return copy.sort((a, b) => {
+        if (!a.nextDue) return 1;
+        if (!b.nextDue) return -1;
+        return a.nextDue.localeCompare(b.nextDue);
+    });
+}
+
 function renderFinanceCard(entry) {
     const isSchuld = entry.kind === 'Schuld';
-    const nextDue = entry.nextDue ? formatDate(entry.nextDue) : 'abgeschlossen';
 
     const total =
-        isSchuld && entry.totalAmount !== null
+        isSchuld && entry.totalAmount != null
             ? `<div class="details">Summe: ${formatCurrency(entry.totalAmount)}</div>`
             : '';
 
     const remaining =
-        isSchuld && entry.remainingAmount !== null
+        isSchuld && entry.remainingAmount != null
             ? `<div class="details">Restsumme: ${formatCurrency(entry.remainingAmount)}</div>`
             : '';
+
+    const payments =
+        isSchuld && entry.remainingPayments != null
+            ? `<div class="details">Noch ${entry.remainingPayments} Raten</div>`
+            : '';
+
+    let lastDue = '';
+    if (entry.lastDue != null) {
+        lastDue = `<div class="details">Letzte Zahlung: ${formatDate(entry.lastDue)}</div>`;
+    } else if (!isSchuld) {
+        lastDue = '<div class="details">Läuft unbefristet</div>';
+    }
+
+    const nextDue = entry.nextDue ? formatDate(entry.nextDue) : 'keiner mehr';
 
     const note = entry.note ? `<div class="details">${escapeHtml(entry.note)}</div>` : '';
 
@@ -34,6 +68,8 @@ function renderFinanceCard(entry) {
             ${total}
             <div class="details">Nächster Zahltag: ${nextDue}</div>
             ${remaining}
+            ${payments}
+            ${lastDue}
             ${note}
             <button class="btn btn-danger" onclick="openDeleteFinanceModal(${entry.id})">Löschen</button>
         </div>
@@ -48,21 +84,29 @@ function renderFinances(entries) {
         return;
     }
 
-    container.innerHTML = entries.map(renderFinanceCard).join('');
+    container.innerHTML = sortFinances(entries).map(renderFinanceCard).join('');
 }
 
 export async function loadFinancesFromDB() {
     const container = document.getElementById('Finanzen-Container');
     container.innerHTML = '<div class="loading">Lade Finanzen...</div>';
+    document.getElementById('finance-sort').value = financeSort;
 
     try {
-        const entries = await authorizedFetch('/api/Finance');
-        renderFinances(entries);
+        financeEntries = await authorizedFetch('/api/Finance');
+        renderFinances(financeEntries);
     } catch (error) {
         console.error('Fehler beim Laden der Finanzen:', error);
         container.innerHTML =
             '<div class="error-state">Fehler beim Laden der Finanzen vom Server.</div>';
     }
+}
+
+// Sortierung wechseln, ohne neu vom Server zu laden
+export function changeFinanceSort(value) {
+    financeSort = value;
+    localStorage.setItem('financeSort', value);
+    renderFinances(financeEntries);
 }
 
 // Formular immer leer öffnen

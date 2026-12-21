@@ -124,6 +124,7 @@ function clearUserViews() {
     document.getElementById('Schulden-Container').innerHTML = '';
     document.getElementById('Personen-Schulden-Container').innerHTML = '';
     document.getElementById('Finanzen-Container').innerHTML = '';
+    openDashboard(); // immer auf die Startseite, egal wo man sich ausgeloggt hat
 }
 
 function showLogoutToast() {

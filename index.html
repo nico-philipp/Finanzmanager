@@ -111,7 +111,12 @@
             <div class="view-header">
                 <button class="btn-primary" onclick="openDashboard()">&#8962; Zurück</button>
                 <h3>Finanzen</h3>
-                <button class="btn-primary" id="add-finance-btn" type="submit">
+                <button
+                    class="btn-primary"
+                    id="add-finance-btn"
+                    type="button"
+                    onclick="openAddFinanceModal()"
+                >
                     Eintrag hinzufügen
                 </button>
             </div>
@@ -350,7 +355,10 @@
                                     />
                                     <span
                                         class="password-toggle-link"
-                                        onclick="togglePasswordVisibility('cp-new', this); togglePasswordVisibility('cp-repeat', this)"
+                                        onclick="
+                                            togglePasswordVisibility('cp-new', this);
+                                            togglePasswordVisibility('cp-repeat', this);
+                                        "
                                         >Passwörter anzeigen</span
                                     >
                                 </div>
@@ -370,7 +378,11 @@
                         <section id="panel-export" class="settings-panel hidden">
                             <p>Wähle die Personen, die exportiert werden sollen.</p>
                             <div class="export-toolbar">
-                                <button type="button" class="btn-secondary" onclick="toggleAllExportPersons()">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="toggleAllExportPersons()"
+                                >
                                     Alle umschalten
                                 </button>
                             </div>
@@ -383,7 +395,11 @@
                                 >
                                     CSV
                                 </button>
-                                <button type="button" class="btn-success" onclick="exportData('json')">
+                                <button
+                                    type="button"
+                                    class="btn-success"
+                                    onclick="exportData('json')"
+                                >
                                     JSON
                                 </button>
                             </div>
@@ -401,7 +417,6 @@
                         </section>
                     </div>
                 </div>
-
             </div>
         </div>
         <!--#endregion SettingsModal-->
@@ -426,6 +441,98 @@
             </div>
         </div>
         <!--#endregion ConfirmExportModal-->
+
+        <!--#region AddFinanceModal-->
+        <div id="AddFinanceModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Neuer Eintrag</h3>
+                <form id="add-finance-form" onsubmit="saveFinance(event)">
+                    <div class="form-group">
+                        <label for="finance-title">Bezeichnung:</label>
+                        <input
+                            type="text"
+                            id="finance-title"
+                            required
+                            placeholder="z.B. Internet, Ratenkauf Couch"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-kind">Art:</label>
+                        <select id="finance-kind" onchange="toggleFinanceTotal()">
+                            <option value="Dauerauftrag">Dauerauftrag</option>
+                            <option value="Schuld">Schuld in Raten</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="finance-total-group">
+                        <label for="finance-total">Summe in €:</label>
+                        <input type="number" id="finance-total" step="0.01" placeholder="0,00" />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-rate">Rate in €:</label>
+                        <input
+                            type="number"
+                            id="finance-rate"
+                            step="0.01"
+                            required
+                            placeholder="0,00"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-start">Erster Zahltag:</label>
+                        <input type="date" id="finance-start" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-day">Zahltag im Monat (1 bis 31):</label>
+                        <input type="number" id="finance-day" min="1" max="31" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-end">Enddatum (optional):</label>
+                        <input type="date" id="finance-end" />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-note">Notiz (optional):</label>
+                        <input type="text" id="finance-note" />
+                    </div>
+                    <p class="finance-hint">
+                        Bei laufenden Sachen den nächsten Zahltag und die noch offene Restsumme
+                        eintragen.
+                    </p>
+                    <p id="finance-error" class="form-error hidden"></p>
+                    <div class="modal-buttons">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="closeModal('AddFinanceModal')"
+                        >
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="btn-success">Speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!--#endregion AddFinanceModal-->
+
+        <!--#region ConfirmDeleteFinanceModal-->
+        <div id="ConfirmDeleteFinanceModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Eintrag wirklich löschen?</h3>
+                <p id="confirm-finance-error" class="form-error hidden"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmDeleteFinanceModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-danger" onclick="deleteFinance()">
+                        Bestätigen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmDeleteFinanceModal-->
 
         <!--#region AuthModal-->
         <div id="AuthModal" class="modal hidden">
@@ -472,7 +579,7 @@
         </div>
         <!--#endregion AuthModal-->
 
-        <script type="module" src="main.js?v=2"></script>
-        <script src="script.js?v=7" defer></script>
+        <script type="module" src="main.js?v=3"></script>
+        <script src="script.js?v=8" defer></script>
     </body>
 </html>

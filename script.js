@@ -61,18 +61,6 @@ document.addEventListener('click', (event) => {
 
 //#region Finanzen
 // Läuft beim Klick auf "Finanzen"
-function loadFinancesFromDB() {
-    console.log('DB-Aufruf: Lade eigene Finanzen & Raten...');
-    const container = document.getElementById('Finanzen-Container');
-
-    container.innerHTML = `
-        <div class="app">
-            <h3>Fitnessstudio</h3>
-            <div class="amount">29,90 €</div>
-            <div class="details">Monatlich (1. des Monats)</div>
-        </div>
-    `;
-}
 //#endregion
 
 //#region MODAL-FUNKTIONEN
@@ -221,9 +209,7 @@ async function login() {
             updateCurrentUser();
 
             if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
-
                 loadPersonsFromDB();
-
             }
 
             hideSessionToast();
@@ -244,7 +230,8 @@ async function login() {
             } catch (e) {
                 errorData = { message: errorText || `HTTP Fehler ${response.status}` };
             }
-            const errorMsg = errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
+            const errorMsg =
+                errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
             alert(`Fehler: ${errorMsg}`);
         }
     } catch (error) {
@@ -321,7 +308,9 @@ function openSettings() {
 
 function showSettingsPanel(panelId, navButton) {
     document.querySelectorAll('.settings-panel').forEach((panel) => panel.classList.add('hidden'));
-    document.querySelectorAll('.settings-nav-item').forEach((btn) => btn.classList.remove('active'));
+    document
+        .querySelectorAll('.settings-nav-item')
+        .forEach((btn) => btn.classList.remove('active'));
 
     document.getElementById(panelId).classList.remove('hidden');
     if (navButton) navButton.classList.add('active');
@@ -444,7 +433,8 @@ initTheme();
 //#region EXPORT
 // Holt zu jeder Person die Details (inkl. Schulden) und baut eine Liste für die Datei
 async function collectExportData(selectedIds) {
-    const allPersons = getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
+    const allPersons =
+        getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
     const persons = allPersons.filter((p) => selectedIds.includes(p.id));
     const result = [];
 
@@ -478,7 +468,8 @@ async function renderExportOptions() {
     list.innerHTML = '<div class="loading">Lade Personen...</div>';
 
     try {
-        const persons = getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
+        const persons =
+            getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
 
         if (persons.length === 0) {
             list.innerHTML = '<div class="empty-state">Keine Personen vorhanden.</div>';
@@ -546,7 +537,11 @@ async function confirmExport() {
         const stamp = new Date().toISOString().slice(0, 10);
 
         if (format === 'json') {
-            downloadFile(`schuldenbuch-${stamp}.json`, JSON.stringify(persons, null, 2), 'application/json');
+            downloadFile(
+                `schuldenbuch-${stamp}.json`,
+                JSON.stringify(persons, null, 2),
+                'application/json'
+            );
         } else {
             downloadFile(`schuldenbuch-${stamp}.csv`, buildCsv(persons), 'text/csv;charset=utf-8');
         }

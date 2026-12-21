@@ -6,5 +6,6 @@ import * as api from './api.js';
 import * as modals from './modals.js';
 import * as navigation from './navigation.js';
 import * as schulden from './schulden.js';
+import * as finanzen from './finanzen.js';
 
-Object.assign(window, utils, api, modals, navigation, schulden);
+Object.assign(window, utils, api, modals, navigation, schulden, finanzen);

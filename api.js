@@ -27,7 +27,10 @@ export async function authorizedFetch(endpoint, method = 'GET', body = null) {
     }
 
     try {
-        const response = await fetch(`${API_BASE}/api/Schuldenbuch/${endpoint}`, options);
+        const url = endpoint.startsWith('/')
+            ? `${API_BASE}${endpoint}`
+            : `${API_BASE}/api/Schuldenbuch/${endpoint}`;
+        const response = await fetch(url, options);
 
         if (response.status === 429) {
             const retryAfter = response.headers.get('Retry-After');

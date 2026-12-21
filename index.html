@@ -14,6 +14,7 @@
             <div class="menu-wrapper">
                 <button class="menu-toggle" id="menuToggle">⋯</button>
                 <div class="dropdown-menu" id="dropdownMenu">
+                    <div id="current-user" class="dropdown-user hidden"></div>
                     <button class="dropdown-item" onclick="openSettings()">⚙️ Settings</button>
                     <div class="dropdown-divider"></div>
                     <button class="dropdown-item danger" onclick="logout()">Logout</button>
@@ -74,6 +75,16 @@
                 </button>
             </div>
 
+            <div class="sort-bar">
+                <label for="person-sort">Sortieren nach</label>
+                <select id="person-sort" onchange="changePersonSort(this.value)">
+                    <option value="name-asc">Name aufsteigend</option>
+                    <option value="name-desc">Name absteigend</option>
+                    <option value="amount-asc" data-amount hidden>Betrag aufsteigend</option>
+                    <option value="amount-desc" data-amount hidden>Betrag absteigend</option>
+                </select>
+            </div>
+
             <div id="Schulden-Container" class="grid"></div>
         </section>
 
@@ -130,6 +141,7 @@
                         <label for="city">Stadt:</label>
                         <input type="text" id="city" required placeholder="z.B. Musterstadt" />
                     </div>
+                    <p id="person-error" class="form-error hidden"></p>
                     <div class="modal-buttons">
                         <button
                             type="button"
@@ -169,6 +181,7 @@
                             placeholder="0,00"
                         />
                     </div>
+                    <p id="entry-error" class="form-error hidden"></p>
                     <div class="modal-buttons">
                         <button
                             type="button"
@@ -204,6 +217,7 @@
                             placeholder="5,00 oder -5,00"
                         />
                     </div>
+                    <p id="update-debt-error" class="form-error hidden"></p>
                     <div class="modal-buttons">
                         <button
                             type="button"
@@ -224,6 +238,7 @@
             <div class="modal-content">
                 <h3>Sicher das die Person und alle zugehörigen Einträge gelöscht werden sollen?</h3>
 
+                <p id="confirm-person-error" class="form-error hidden"></p>
                 <div class="modal-buttons">
                     <button
                         type="button"
@@ -245,6 +260,7 @@
             <div class="modal-content">
                 <h3>Sicher das die Schuld gelöscht werden soll?</h3>
 
+                <p id="confirm-debt-error" class="form-error hidden"></p>
                 <div class="modal-buttons">
                     <button
                         type="button"
@@ -264,7 +280,17 @@
         <!--#region SettingsModal-->
         <div id="SettingsModal" class="modal hidden">
             <div class="modal-content settings-content">
-                <h3>Settings</h3>
+                <div class="settings-header">
+                    <h3>Settings</h3>
+                    <button
+                        type="button"
+                        class="settings-close"
+                        onclick="closeModal('SettingsModal')"
+                        aria-label="Schließen"
+                    >
+                        ×
+                    </button>
+                </div>
 
                 <div class="settings-layout">
                     <nav class="settings-nav">
@@ -274,6 +300,20 @@
                             onclick="showSettingsPanel('panel-password', this)"
                         >
                             Passwort ändern
+                        </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-theme', this)"
+                        >
+                            Darstellung
+                        </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-export', this)"
+                        >
+                            Daten exportieren
                         </button>
                     </nav>
 
@@ -310,10 +350,7 @@
                                     />
                                     <span
                                         class="password-toggle-link"
-                                        onclick="
-                                            togglePasswordVisibility('cp-new', this);
-                                            togglePasswordVisibility('cp-repeat', this);
-                                        "
+                                        onclick="togglePasswordVisibility('cp-new', this); togglePasswordVisibility('cp-repeat', this)"
                                         >Passwörter anzeigen</span
                                     >
                                 </div>
@@ -329,17 +366,73 @@
                                 </div>
                             </form>
                         </section>
+
+                        <section id="panel-export" class="settings-panel hidden">
+                            <p>Wähle die Personen, die exportiert werden sollen.</p>
+                            <div class="export-toolbar">
+                                <button type="button" class="btn-secondary" onclick="toggleAllExportPersons()">
+                                    Alle umschalten
+                                </button>
+                            </div>
+                            <div id="export-persons" class="export-list"></div>
+                            <div class="modal-buttons">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="exportData('csv')"
+                                >
+                                    CSV
+                                </button>
+                                <button type="button" class="btn-success" onclick="exportData('json')">
+                                    JSON
+                                </button>
+                            </div>
+                            <p id="export-error" class="form-error hidden"></p>
+                        </section>
+
+                        <section id="panel-theme" class="settings-panel hidden">
+                            <div class="form-group">
+                                <label for="theme-select">Farbschema</label>
+                                <select id="theme-select" onchange="applyTheme(this.value)">
+                                    <option value="dark">Dunkel</option>
+                                    <option value="light">Hell</option>
+                                </select>
+                            </div>
+                        </section>
                     </div>
                 </div>
+
             </div>
         </div>
         <!--#endregion SettingsModal-->
+
+        <!--#region ConfirmExportModal-->
+        <div id="ConfirmExportModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Export starten?</h3>
+                <p id="export-confirm-text"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmExportModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-success" onclick="confirmExport()">
+                        Exportieren
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmExportModal-->
 
         <!--#region AuthModal-->
         <div id="AuthModal" class="modal hidden">
             <div class="modal-content">
                 <h3>Finanz Manager</h3>
                 <div id="rate-limit-toast" class="rate-limit-inline hidden"></div>
+                <div id="session-toast" class="rate-limit-inline hidden"></div>
                 <div id="logout-toast" class="logout-inline hidden">Erfolgreich ausgeloggt.</div>
 
                 <form id="authForm" onsubmit="handleAuthSubmit(event)">
@@ -379,6 +472,7 @@
         </div>
         <!--#endregion AuthModal-->
 
-        <script src="script.js" defer></script>
+        <script type="module" src="main.js?v=2"></script>
+        <script src="script.js?v=7" defer></script>
     </body>
 </html>

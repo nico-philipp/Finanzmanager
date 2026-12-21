@@ -945,3 +945,122 @@ input[type='password']::-webkit-contacts-auto-fill-button {
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 }
+
+/* ==========================================================================
+   HELLES SCHEMA
+   ========================================================================== */
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg-color: #f4f1ea;
+    --card-bg: #ffffff;
+    --border-color: #d8d2c4;
+    --text-color: #1d2a33;
+    --accent-gold: #9a7420;
+    --accent-gold-hover: #b5862e;
+    --text-muted: #5b6573;
+    --text-danger: #b00020;
+    --danger-accent: #d63a3a;
+    --success-accent: #1f9d55;
+    --text-success: #0a6b2e;
+    --app-box-shadow: rgba(0, 0, 0, 0.08);
+    --app-hover-box-shadow: rgba(154, 116, 32, 0.2);
+    --app-img-dropshadow: rgba(0, 0, 0, 0.1);
+    --btn-primary-hover-shadow: rgba(154, 116, 32, 0.2);
+    --btn-danger-hover-shadow: rgba(214, 58, 58, 0.2);
+    --danger-tint: rgba(214, 58, 58, 0.08);
+    --success-tint: rgba(31, 157, 85, 0.08);
+    --secondary-text-color: rgba(29, 42, 51, 0.75);
+    --secondary-border-color: rgba(29, 42, 51, 0.2);
+    --secondary-tint: rgba(29, 42, 51, 0.04);
+    --secondary-hover-box-shadow: rgba(0, 0, 0, 0.1);
+    --secondary-hover-border: rgba(29, 42, 51, 0.4);
+    --modal-bg-color: rgba(0, 0, 0, 0.4);
+    --modal-content-box-shadow: rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   SORTIERUNG & BETRAG
+   ========================================================================== */
+.sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 12px;
+    flex-wrap: wrap;
+}
+
+.sort-bar select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+}
+
+.person-amount {
+    margin-top: 6px;
+    font-size: 1.1em;
+    color: var(--accent-gold);
+}
+
+/* ==========================================================================
+   SETTINGS: KOPFZEILE MIT SCHLIESSEN
+   ========================================================================== */
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.8rem;
+    line-height: 1;
+    padding: 0 6px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.settings-close:hover {
+    opacity: 1;
+}
+
+/* FORMULAR-FEHLER */
+.form-error {
+    color: var(--danger-accent);
+    margin: 8px 0;
+    font-size: 0.95em;
+}
+
+/* DROPDOWN: EINGELOGGTER BENUTZER */
+.dropdown-user {
+    padding: 8px 12px;
+    font-size: 0.9em;
+    color: var(--secondary-text-color, #9aa4ad);
+    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+}
+
+/* EXPORT-AUSWAHL */
+.export-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.export-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+}
+
+.export-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    cursor: pointer;
+}

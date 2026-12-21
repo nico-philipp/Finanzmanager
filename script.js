@@ -1,12 +1,6 @@
-const API_BASE = 'https://api.pottanker.de';
 const API_TEST = 'https://dev.pottanker.de';
 
 let currentUserId = null;
-let currentPersonId = null; // Globale Variable, um die aktuelle Person zu speichern
-let currentPersonName = null; // Globale Variable, um den aktuellen Personennamen zu speichern
-let currentDebtId = null; // Globale Variable, um die aktuelle Schuld zu speichern
-let currentDeletePersonId = null; // Globale Variable, um die aktuelle Person für das Löschen zu speichern
-let currentDeleteDebtId = null; // Globale Variable, um die aktuelle Schuld für das Löschen zu speichern
 let rateLimitInterval = null; // Globale Variable für das Rate-Limit-Intervall
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -34,102 +28,8 @@ document.addEventListener('click', (event) => {
    0. HILFSFUNKTIONEN
    ========================================================================== */
 // Hilfsfunktion: Blendet alle Sektionen aus
-function hideAllSections() {
-    document.getElementById('SchuldenSection').classList.add('hidden');
-    document.getElementById('SchuldenDetailSection').classList.add('hidden');
-    document.getElementById('FinanzSection').classList.add('hidden');
-
-    const mainDashboard = document.querySelector('body > .app-container:not([id])');
-    const mainSubtitle = document.querySelector('.subtitle');
-
-    if (mainDashboard) mainDashboard.classList.add('hidden');
-    if (mainSubtitle) mainSubtitle.classList.add('hidden');
-}
 
 // Hilfsfunktion: Vereinfacht den API Aufruf
-async function authorizedFetch(endpoint, method = 'GET', body = null) {
-    const token = getToken();
-
-    if (!token) {
-        console.warn('Kein Token gefunden - Weiterleitung zum Login');
-        openModal('AuthModal');
-        return Promise.reject(new Error('Nicht authentifiziert'));
-    }
-
-    const options = {
-        method: method,
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-    };
-
-    if (body !== null && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-        options.headers['Content-Type'] = 'application/json';
-        options.body = JSON.stringify(body);
-    }
-
-    try {
-        const response = await fetch(`${API_BASE}/api/Schuldenbuch/${endpoint}`, options);
-
-        if (response.status === 429) {
-            const retryAfter = response.headers.get('Retry-After');
-            const seconds = retryAfter ? parseInt(retryAfter, 10) : null;
-
-            const message = seconds
-                ? `Zu viele Anfragen. Bitte warte noch ${seconds} Sekunden.`
-                : 'Zu viele Anfragen. Bitte warte kurz und versuch es erneut.';
-
-            throw new Error(message);
-        }
-
-        if (!response.ok) {
-            let errorMsg = `Fehler ${response.status}`;
-            try {
-                const errorData = await response.json();
-                errorMsg = errorData.message || errorData.title || errorData.detail || errorMsg;
-            } catch (e) {}
-            throw new Error(errorMsg);
-        }
-
-        if (response.status === 204) return null;
-
-        return await response.json();
-    } catch (error) {
-        console.error(`API Fehler bei ${method} ${endpoint}:`, error);
-        throw error;
-    }
-}
-
-function escapeHtml(text) {
-    if (!text) return '';
-    return text
-        .toString()
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function formatCurrency(amount) {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount);
-}
-
-function togglePasswordVisibility(inputId, linkElement) {
-    const passwordInput = document.getElementById(inputId);
-
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        linkElement.innerText = 'Passwort ausblenden';
-    } else {
-        passwordInput.type = 'password';
-        linkElement.innerText = 'Passwort anzeigen';
-    }
-}
-
-function getToken() {
-    return localStorage.getItem('token') || sessionStorage.getItem('token');
-}
 
 //#endregion
 
@@ -139,29 +39,10 @@ function getToken() {
    ========================================================================== */
 
 // Ebene 1: Zurück zum Dashboard
-function openDashboard() {
-    hideAllSections();
-
-    const mainDashboard = document.querySelector('body > .app-container:not([id])');
-    const mainSubtitle = document.querySelector('.subtitle');
-
-    if (mainDashboard) mainDashboard.classList.remove('hidden');
-    if (mainSubtitle) mainSubtitle.classList.remove('hidden');
-}
 
 // Ebene 2a: Schulden-Personenübersicht öffnen
-function openDebts() {
-    hideAllSections();
-    document.getElementById('SchuldenSection').classList.remove('hidden');
-    loadPersonsFromDB();
-}
 
 // Ebene 2b: Eigene Finanzen / Raten öffnen
-function openFinances() {
-    hideAllSections();
-    document.getElementById('FinanzSection').classList.remove('hidden');
-    loadFinancesFromDB();
-}
 
 //#endregion
 
@@ -170,101 +51,11 @@ function openFinances() {
    ========================================================================== */
 //#region Dynamisches Personen laden
 // Läuft beim Klick auf "Schuldenbuch"
-async function loadPersonsFromDB() {
-    console.log('DB-Aufruf: Lade alle Personen...');
 
-    const container = document.getElementById('Schulden-Container');
-    container.innerHTML = '<div class="loading">Lade Personen...</div>';
-
-    try {
-        const persons = await authorizedFetch('Person');
-
-        if (persons.length === 0) {
-            container.innerHTML = '<div class="empty-state">Keine Personen gefunden.</div>';
-            return;
-        }
-
-        container.innerHTML = '';
-
-        // Dynamisches Erstellen der Personenkacheln
-        persons.forEach((person) => {
-            const personCard = `
-                <div class="app" onclick="loadPersonDetails(${person.id}, '${escapeHtml(person.name)}')">
-                    <h3>${escapeHtml(person.name)}</h3>
-                    
-                    <div class="details">${escapeHtml(person.street)}, ${escapeHtml(person.zipCode)} ${escapeHtml(person.city)}</div>
-                    <button class="btn btn-danger" onclick="openDeletePersonModal(event, ${person.id})">Löschen</button>
-                </div>
-            `;
-            container.insertAdjacentHTML('beforeend', personCard);
-        });
-    } catch (error) {
-        // Korrigiert: Hier hat der gesamte Catch-Block gefehlt!
-        console.error('Fehler beim Laden der Personen:', error);
-        container.innerHTML =
-            '<div class="error-state">Fehler beim Laden der Daten vom Server.</div>';
-    }
-}
 //#endregion
 
 //#region Dynamisches Laden der Schulden einer Person
 // Ebene 3: Läuft beim Klick auf eine Personenkachel
-async function loadPersonDetails(personId) {
-    currentPersonId = personId;
-    hideAllSections();
-
-    document.getElementById('SchuldenDetailSection').classList.remove('hidden');
-
-    const titelEl = document.getElementById('CurrentPersonName');
-    titelEl.innerText = 'Lade Details...'; // Setzt den Titel auf "Lade Details..." während der Datenabfrage
-    titelEl.classList.add('pulse-loading'); // Optional: Füge eine Lade-Klasse hinzu, um visuelles Feedback zu geben
-
-    const container = document.getElementById('Personen-Schulden-Container');
-    container.innerHTML = '<div class="loading">Lade Schulden...</div>';
-
-    try {
-        const data = await authorizedFetch(`Person/${personId}`);
-
-        const personObj = data.person;
-
-        if (personObj) {
-            // Namen setzen
-            titelEl.innerText = `Schulden von ${personObj.name}`;
-            titelEl.classList.remove('pulse-loading'); // Entfernt die Lade-Klasse, wenn die Daten geladen sind
-
-            // Schulden-Array holen
-            const debts = personObj.debts || [];
-
-            if (debts.length === 0) {
-                container.innerHTML = '<div class="empty-state">Keine Schulden gefunden.</div>';
-                return;
-            }
-
-            container.innerHTML = '';
-
-            // Kacheln rendern (mit debt.reason aus deinem Swagger)
-            debts.forEach((debt) => {
-                const personCard = `
-                    <div class="app app-schulden">
-                        <h3>${formatCurrency(debt.amount)}</h3>
-                        <div class="details">${escapeHtml(debt.reason || 'Kein Verwendungszweck')}</div>
-                        <button class="btn btn-danger" onclick="openDeleteDebtModal(${debt.id})">Löschen</button>
-                        <button class="btn btn-secondary" onclick="openUpdateDebtModal(${debt.id}, ${debt.amount})">Bearbeiten</button>
-                    </div>
-                `;
-                container.insertAdjacentHTML('beforeend', personCard);
-            });
-        } else {
-            throw new Error('Personen-Objekt fehlt in der Server-Antwort');
-        }
-    } catch (error) {
-        console.error('Fehler beim Laden der Schulden:', error);
-        titelEl.innerText = 'Fehler beim Laden';
-        titelEl.classList.remove('pulse-loading');
-        container.innerHTML =
-            '<div class="error-state">Fehler beim Laden der Daten vom Server.</div>';
-    }
-}
 
 //#endregion
 
@@ -285,6 +76,56 @@ function loadFinancesFromDB() {
 //#endregion
 
 //#region MODAL-FUNKTIONEN
+
+// Token weg, Login-Fenster mit Hinweis öffnen
+function handleSessionExpired() {
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+    clearUserViews();
+    updateCurrentUser();
+
+    const toast = document.getElementById('session-toast');
+    toast.textContent = 'Sitzung abgelaufen. Bitte melde dich erneut an.';
+    toast.classList.remove('hidden');
+
+    openModal('AuthModal');
+}
+
+// Benutzername aus dem JWT lesen (Claim: Name)
+function getUsernameFromToken() {
+    const token = getToken();
+    if (!token) return null;
+
+    try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+        return (
+            payload.unique_name ||
+            payload.name ||
+            payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
+            null
+        );
+    } catch (e) {
+        return null;
+    }
+}
+
+function updateCurrentUser() {
+    const label = document.getElementById('current-user');
+    const name = getUsernameFromToken();
+
+    label.textContent = name ? `Eingeloggt als ${name}` : '';
+    label.classList.toggle('hidden', !name);
+}
+
+// Alle Daten des aktuellen Users aus der Anzeige entfernen
+function clearUserViews() {
+    resetSchuldenState();
+    document.getElementById('Schulden-Container').innerHTML = '';
+    document.getElementById('Personen-Schulden-Container').innerHTML = '';
+    document.getElementById('Finanzen-Container').innerHTML = '';
+    openDashboard(); // immer auf die Startseite, egal wo man sich ausgeloggt hat
+}
 
 function showLogoutToast() {
     const toast = document.getElementById('logout-toast');
@@ -325,147 +166,33 @@ function showRateLimitCountdown(seconds) {
     }, 1000);
 }
 
-function openModal(modalId) {
-    document.getElementById(modalId).classList.remove('hidden');
-}
-
-function closeModal(modalId) {
-    document.getElementById(modalId).classList.add('hidden');
-}
-
 //#endregion
 
 //#region Delete Person Modal öffnen
-function openDeletePersonModal(event, personId) {
-    event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
-    currentDeletePersonId = personId; // Speichert die aktuelle Person-ID in der globalen Variable
-    openModal('ConfirmDeletePersonModal');
-}
 //#endregion
 
 //#region Delete Debt Modal öffnen
-function openDeleteDebtModal(debtId) {
-    currentDeleteDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
-    openModal('ConfirmDeleteDebtModal');
-}
 //#endregion
 
 //#region Update Debt Modal öffnen
-function openUpdateDebtModal(debtId) {
-    currentDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
-    document.getElementById('update-debt-id').value = debtId; // Setzt die Schuld-ID im versteckten Input-Feld
-    openModal('UpdateDebtModal');
-}
 
 //#endregion
 
 //#region PERSONEN-HINZUFÜGEN
-async function savePerson(event) {
-    event.preventDefault();
-
-    const personData = {
-        name: document.getElementById('person-name').value,
-        street: document.getElementById('street').value,
-        zipcode: document.getElementById('ZipCode').value,
-        city: document.getElementById('city').value,
-    };
-
-    try {
-        await authorizedFetch('Person', 'POST', personData);
-        console.log('Person erfolgreich gespeichert');
-        closeModal('AddPersonModal');
-        loadPersonsFromDB();
-        document.getElementById('add-person-form').reset();
-    } catch (error) {
-        console.error('Fehler beim Speichern der Person:' + error.message);
-    }
-}
 //#endregion
 
 //#region SCHULD-HINZUFÜGEN
-async function saveEntry(event) {
-    event.preventDefault();
-
-    if (currentPersonId === null) {
-        console.error('Keine Person ausgewählt.');
-        alert('Keine Person ausgewählt.');
-        return;
-    }
-
-    const entryData = {
-        personId: currentPersonId,
-        amount: document.getElementById('entry-amount').value,
-        description: document.getElementById('entry-purpose').value, // Im HTML heißt die ID 'entry-purpose'
-    };
-
-    console.log('Sende Payload an API:', JSON.stringify(entryData));
-
-    try {
-        await authorizedFetch('Debt', 'POST', entryData);
-        console.log('Schuld erfolgreich gespeichert');
-        closeModal('AddEntryModal');
-        document.getElementById('add-entry-form').reset();
-
-        loadPersonDetails(currentPersonId);
-    } catch (error) {
-        console.error('Fehler beim Speichern der Schuld:' + error.message);
-    }
-}
 //#endregion
 
 //#region SCHULD LÖSCHEN
-async function deleteDebt() {
-    try {
-        await authorizedFetch(`Debt/${currentDeleteDebtId}`, 'DELETE');
-        console.log('Schuld erfolgreich gelöscht');
-        closeModal('ConfirmDeleteDebtModal');
-        loadPersonDetails(currentPersonId);
-    } catch (error) {
-        console.error('Fehler beim Löschen:' + error.message);
-    } finally {
-        currentDeleteDebtId = null;
-    }
-}
 
 //#endregion
 
 //#region PERSON LÖSCHEN
-async function deletePerson(event) {
-    event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
-
-    try {
-        await authorizedFetch(`Person/${currentDeletePersonId}`, 'DELETE');
-        console.log('Person erfolgreich gelöscht');
-        closeModal('ConfirmDeletePersonModal');
-        loadPersonsFromDB();
-    } catch (error) {
-        console.error('Fehler beim Löschen:' + error.message);
-    } finally {
-        currentDeletePersonId = null; // Setzt die globale Variable zurück
-    }
-}
 
 //#endregion
 
 //#region SCHULD AKTUALISIEREN
-async function updateDebt(event) {
-    event.preventDefault();
-
-    const debtId = currentDebtId; // Verwendet die globale Variable, die beim Öffnen des Modals gesetzt wurde
-    const updatedAmount = document.getElementById('update-debt-amount').value;
-
-    try {
-        await authorizedFetch(`Debt/${debtId}`, 'PUT', { Amount: updatedAmount });
-        console.log('Schuld erfolgreich aktualisiert');
-        closeModal('UpdateDebtModal');
-
-        loadPersonDetails(currentPersonId);
-        currentDebtId = null;
-        document.getElementById('update-debt-amount').value = '';
-    } catch (error) {
-        console.error('Fehler beim Aktualisieren:' + error.message);
-    }
-}
 //#endregion
 
 //#region Authentifizieren
@@ -489,6 +216,18 @@ async function login() {
                 sessionStorage.setItem('token', data.token);
             }
 
+            clearUserViews();
+
+            updateCurrentUser();
+
+            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+
+                loadPersonsFromDB();
+
+            }
+
+            hideSessionToast();
+
             closeModal('AuthModal');
             document.getElementById('authUsername').value = '';
             document.getElementById('authPassword').value = '';
@@ -505,8 +244,7 @@ async function login() {
             } catch (e) {
                 errorData = { message: errorText || `HTTP Fehler ${response.status}` };
             }
-            const errorMsg =
-                errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
+            const errorMsg = errorData.detail || errorData.message || `HTTP Fehler ${response.status}`;
             alert(`Fehler: ${errorMsg}`);
         }
     } catch (error) {
@@ -552,6 +290,12 @@ async function register() {
             }
 
             console.log('Token gespeichert');
+            clearUserViews();
+            updateCurrentUser();
+            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+                loadPersonsFromDB();
+            }
+            hideSessionToast();
             closeModal('AuthModal');
             document.getElementById('authUsername').value = '';
             document.getElementById('authPassword').value = '';
@@ -577,12 +321,12 @@ function openSettings() {
 
 function showSettingsPanel(panelId, navButton) {
     document.querySelectorAll('.settings-panel').forEach((panel) => panel.classList.add('hidden'));
-    document
-        .querySelectorAll('.settings-nav-item')
-        .forEach((btn) => btn.classList.remove('active'));
+    document.querySelectorAll('.settings-nav-item').forEach((btn) => btn.classList.remove('active'));
 
     document.getElementById(panelId).classList.remove('hidden');
     if (navButton) navButton.classList.add('active');
+
+    if (panelId === 'panel-export') renderExportOptions();
 }
 
 async function changePassword(event) {
@@ -640,12 +384,15 @@ function logout() {
     document.getElementById('dropdownMenu').classList.remove('open');
     localStorage.removeItem('token');
     sessionStorage.removeItem('token');
+    clearUserViews();
+    updateCurrentUser();
 
     start();
     showLogoutToast();
 }
 
 function start() {
+    updateCurrentUser();
     const token = localStorage.getItem('token');
     if (!token) {
         openModal('AuthModal');
@@ -677,4 +424,138 @@ function handleAuthSubmit(event) {
     }
 }
 
+//#endregion
+
+//#region DARSTELLUNG
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+}
+
+function initTheme() {
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('theme-select').value = saved;
+}
+
+initTheme();
+//#endregion
+
+//#region EXPORT
+// Holt zu jeder Person die Details (inkl. Schulden) und baut eine Liste für die Datei
+async function collectExportData(selectedIds) {
+    const allPersons = getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
+    const persons = allPersons.filter((p) => selectedIds.includes(p.id));
+    const result = [];
+
+    for (const person of persons) {
+        const data = await authorizedFetch(`Person/${person.id}`);
+        const detail = data.person;
+
+        result.push({
+            name: detail.name,
+            street: detail.street,
+            zipCode: detail.zipCode,
+            city: detail.city,
+            amount: detail.amount,
+            debts: (detail.debts || []).map((d) => ({
+                amount: d.amount,
+                reason: d.reason,
+                date: d.date,
+            })),
+        });
+    }
+
+    return result;
+}
+
+// Semikolon als Trenner und BOM am Anfang, damit Excel die Umlaute richtig liest
+
+// Checkboxen für alle Personen anzeigen, standardmäßig angehakt
+async function renderExportOptions() {
+    clearFormError('export-error');
+    const list = document.getElementById('export-persons');
+    list.innerHTML = '<div class="loading">Lade Personen...</div>';
+
+    try {
+        const persons = getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
+
+        if (persons.length === 0) {
+            list.innerHTML = '<div class="empty-state">Keine Personen vorhanden.</div>';
+            return;
+        }
+
+        list.innerHTML = persons
+            .map(
+                (p) => `
+                <label class="export-option">
+                    <input type="checkbox" value="${p.id}" checked />
+                    <span>${escapeHtml(p.name)}</span>
+                </label>`
+            )
+            .join('');
+    } catch (error) {
+        console.error('Fehler beim Laden der Export-Auswahl:', error);
+        list.innerHTML = '';
+        showFormError('export-error', error);
+    }
+}
+
+// Alle anhaken, falls mindestens eine fehlt, sonst alle abwählen
+function toggleAllExportPersons() {
+    const boxes = [...document.querySelectorAll('#export-persons input[type="checkbox"]')];
+    const allChecked = boxes.length > 0 && boxes.every((box) => box.checked);
+    boxes.forEach((box) => (box.checked = !allChecked));
+}
+
+let pendingExportFormat = null;
+let pendingExportIds = [];
+
+// Schritt 1: Auswahl prüfen und Bestätigung anzeigen
+function exportData(format) {
+    clearFormError('export-error');
+
+    const selectedIds = [...document.querySelectorAll('#export-persons input:checked')].map((box) =>
+        Number(box.value)
+    );
+
+    if (selectedIds.length === 0) {
+        showFormError('export-error', new Error('Bitte mindestens eine Person auswählen.'));
+        return;
+    }
+
+    pendingExportFormat = format;
+    pendingExportIds = selectedIds;
+
+    const formatName = format === 'json' ? 'JSON' : 'CSV';
+    const personText = selectedIds.length === 1 ? '1 Person' : `${selectedIds.length} Personen`;
+    document.getElementById('export-confirm-text').textContent =
+        `${personText} als ${formatName} herunterladen?`;
+
+    document.getElementById('ConfirmExportModal').classList.remove('hidden');
+}
+
+// Schritt 2: nach Bestätigung wirklich exportieren
+async function confirmExport() {
+    const format = pendingExportFormat;
+    const ids = pendingExportIds;
+    closeModal('ConfirmExportModal');
+
+    try {
+        const persons = await collectExportData(ids);
+        const stamp = new Date().toISOString().slice(0, 10);
+
+        if (format === 'json') {
+            downloadFile(`schuldenbuch-${stamp}.json`, JSON.stringify(persons, null, 2), 'application/json');
+        } else {
+            downloadFile(`schuldenbuch-${stamp}.csv`, buildCsv(persons), 'text/csv;charset=utf-8');
+        }
+    } catch (error) {
+        console.error('Fehler beim Export:', error);
+        showFormError('export-error', error);
+    } finally {
+        pendingExportFormat = null;
+        pendingExportIds = [];
+    }
+}
 //#endregion

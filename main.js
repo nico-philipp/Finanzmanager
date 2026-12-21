@@ -1,8 +1,10 @@
 // Einstiegspunkt der Anwendung (ES-Modul)
-// Übergangslösung: Schulden- und Auth-Scripts sowie onclick-Aufrufe brauchen die Funktionen global.
+// Übergangslösung: script.js und onclick-Aufrufe brauchen die Funktionen noch global.
 
 import * as utils from './utils.js';
 import * as api from './api.js';
 import * as modals from './modals.js';
+import * as navigation from './navigation.js';
+import * as schulden from './schulden.js';
 
-Object.assign(window, utils, api, modals);
+Object.assign(window, utils, api, modals, navigation, schulden);

@@ -2,6 +2,11 @@
 // Etappe 2 der Modul-Aufteilung. Wird nach utils.js und vor script.js geladen.
 // Funktionen und Zustand sind global, damit onclick in der HTML weiter funktioniert.
 
+import { authorizedFetch, API_BASE } from './api.js';
+import { openModal, closeModal, showFormError, clearFormError, clearAllFormErrors } from './modals.js';
+import { escapeHtml, formatCurrency } from './utils.js';
+import { hideAllSections } from './navigation.js';
+
 let cachedPersons = [];
 let currentPersonId = null; // Globale Variable, um die aktuelle Person zu speichern
 let currentPersonName = null; // Globale Variable, um den aktuellen Personennamen zu speichern
@@ -9,12 +14,12 @@ let currentDebtId = null; // Globale Variable, um die aktuelle Schuld zu speiche
 let currentDeletePersonId = null; // Globale Variable, um die aktuelle Person für das Löschen zu speichern
 let currentDeleteDebtId = null; // Globale Variable, um die aktuelle Schuld für das Löschen zu speichern
 
-function initPersonSort() {
+export function initPersonSort() {
     const saved = localStorage.getItem('personSort') || 'name-asc';
     document.getElementById('person-sort').value = saved;
 }
 
-function changePersonSort(value) {
+export function changePersonSort(value) {
     localStorage.setItem('personSort', value);
     renderPersons();
 }
@@ -63,7 +68,7 @@ function renderPersons() {
     });
 }
 
-async function loadPersonsFromDB() {
+export async function loadPersonsFromDB() {
     console.log('DB-Aufruf: Lade alle Personen...');
 
     const container = document.getElementById('Schulden-Container');
@@ -92,7 +97,7 @@ async function loadPersonsFromDB() {
     }
 }
 
-async function loadPersonDetails(personId) {
+export async function loadPersonDetails(personId) {
     currentPersonId = personId;
     hideAllSections();
 
@@ -149,27 +154,27 @@ async function loadPersonDetails(personId) {
     }
 }
 
-function openDeletePersonModal(event, personId) {
+export function openDeletePersonModal(event, personId) {
     clearAllFormErrors();
     event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
     currentDeletePersonId = personId; // Speichert die aktuelle Person-ID in der globalen Variable
     openModal('ConfirmDeletePersonModal');
 }
 
-function openDeleteDebtModal(debtId) {
+export function openDeleteDebtModal(debtId) {
     clearAllFormErrors();
     currentDeleteDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
     openModal('ConfirmDeleteDebtModal');
 }
 
-function openUpdateDebtModal(debtId) {
+export function openUpdateDebtModal(debtId) {
     clearAllFormErrors();
     currentDebtId = debtId; // Speichert die aktuelle Schuld-ID in der globalen Variable
     document.getElementById('update-debt-id').value = debtId; // Setzt die Schuld-ID im versteckten Input-Feld
     openModal('UpdateDebtModal');
 }
 
-async function savePerson(event) {
+export async function savePerson(event) {
     event.preventDefault();
 
     const personData = {
@@ -193,7 +198,7 @@ async function savePerson(event) {
     }
 }
 
-async function saveEntry(event) {
+export async function saveEntry(event) {
     event.preventDefault();
 
     if (currentPersonId === null) {
@@ -225,7 +230,7 @@ async function saveEntry(event) {
     }
 }
 
-async function deleteDebt() {
+export async function deleteDebt() {
     clearFormError('confirm-debt-error');
 
     try {
@@ -241,7 +246,7 @@ async function deleteDebt() {
     }
 }
 
-async function deletePerson(event) {
+export async function deletePerson(event) {
     event.stopPropagation(); // Verhindert das Auslösen des onclick-Events der Kachel
     clearFormError('confirm-person-error');
 
@@ -258,7 +263,7 @@ async function deletePerson(event) {
     }
 }
 
-async function updateDebt(event) {
+export async function updateDebt(event) {
     event.preventDefault();
 
     const debtId = currentDebtId; // Verwendet die globale Variable, die beim Öffnen des Modals gesetzt wurde
@@ -277,4 +282,21 @@ async function updateDebt(event) {
         console.error('Fehler beim Aktualisieren:' + error.message);
         showFormError('update-debt-error', error);
     }
+}
+
+export function openDebts() {
+    hideAllSections();
+    document.getElementById('SchuldenSection').classList.remove('hidden');
+    loadPersonsFromDB();
+}
+
+
+// Zugriff für die übrigen Scripts: Personenliste lesen, Zustand zurücksetzen
+export function getCachedPersons() {
+    return cachedPersons;
+}
+
+export function resetSchuldenState() {
+    cachedPersons = [];
+    currentPersonId = null;
 }

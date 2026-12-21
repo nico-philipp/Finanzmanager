@@ -28,17 +28,6 @@ document.addEventListener('click', (event) => {
    0. HILFSFUNKTIONEN
    ========================================================================== */
 // Hilfsfunktion: Blendet alle Sektionen aus
-function hideAllSections() {
-    document.getElementById('SchuldenSection').classList.add('hidden');
-    document.getElementById('SchuldenDetailSection').classList.add('hidden');
-    document.getElementById('FinanzSection').classList.add('hidden');
-
-    const mainDashboard = document.querySelector('body > .app-container:not([id])');
-    const mainSubtitle = document.querySelector('.subtitle');
-
-    if (mainDashboard) mainDashboard.classList.add('hidden');
-    if (mainSubtitle) mainSubtitle.classList.add('hidden');
-}
 
 // Hilfsfunktion: Vereinfacht den API Aufruf
 
@@ -50,29 +39,10 @@ function hideAllSections() {
    ========================================================================== */
 
 // Ebene 1: Zurück zum Dashboard
-function openDashboard() {
-    hideAllSections();
-
-    const mainDashboard = document.querySelector('body > .app-container:not([id])');
-    const mainSubtitle = document.querySelector('.subtitle');
-
-    if (mainDashboard) mainDashboard.classList.remove('hidden');
-    if (mainSubtitle) mainSubtitle.classList.remove('hidden');
-}
 
 // Ebene 2a: Schulden-Personenübersicht öffnen
-function openDebts() {
-    hideAllSections();
-    document.getElementById('SchuldenSection').classList.remove('hidden');
-    loadPersonsFromDB();
-}
 
 // Ebene 2b: Eigene Finanzen / Raten öffnen
-function openFinances() {
-    hideAllSections();
-    document.getElementById('FinanzSection').classList.remove('hidden');
-    loadFinancesFromDB();
-}
 
 //#endregion
 
@@ -150,8 +120,7 @@ function updateCurrentUser() {
 
 // Alle Daten des aktuellen Users aus der Anzeige entfernen
 function clearUserViews() {
-    cachedPersons = [];
-    currentPersonId = null;
+    resetSchuldenState();
     document.getElementById('Schulden-Container').innerHTML = '';
     document.getElementById('Personen-Schulden-Container').innerHTML = '';
     document.getElementById('Finanzen-Container').innerHTML = '';
@@ -474,7 +443,7 @@ initTheme();
 //#region EXPORT
 // Holt zu jeder Person die Details (inkl. Schulden) und baut eine Liste für die Datei
 async function collectExportData(selectedIds) {
-    const allPersons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+    const allPersons = getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
     const persons = allPersons.filter((p) => selectedIds.includes(p.id));
     const result = [];
 
@@ -508,7 +477,7 @@ async function renderExportOptions() {
     list.innerHTML = '<div class="loading">Lade Personen...</div>';
 
     try {
-        const persons = cachedPersons.length > 0 ? cachedPersons : await authorizedFetch('Person');
+        const persons = getCachedPersons().length > 0 ? getCachedPersons() : await authorizedFetch('Person');
 
         if (persons.length === 0) {
             list.innerHTML = '<div class="empty-state">Keine Personen vorhanden.</div>';

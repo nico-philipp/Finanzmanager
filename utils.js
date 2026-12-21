@@ -1,7 +1,7 @@
-// Hilfsfunktionen, die ohne Zustand auskommen (Etappe 1 der Modul-Aufteilung)
-// Wird vor script.js geladen. Funktionen sind global, damit onclick in der HTML weiter funktioniert.
+// Hilfsfunktionen ohne Zustand (Etappe 3a: echtes ES-Modul)
+// Werden in main.js importiert und für die übrigen Scripts global bereitgestellt.
 
-function escapeHtml(text) {
+export function escapeHtml(text) {
     if (!text) return '';
     return text
         .toString()
@@ -12,11 +12,11 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
-function formatCurrency(amount) {
+export function formatCurrency(amount) {
     return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(amount);
 }
 
-function togglePasswordVisibility(inputId, linkElement) {
+export function togglePasswordVisibility(inputId, linkElement) {
     const passwordInput = document.getElementById(inputId);
 
     if (passwordInput.type === 'password') {
@@ -28,21 +28,21 @@ function togglePasswordVisibility(inputId, linkElement) {
     }
 }
 
-function getToken() {
+export function getToken() {
     return localStorage.getItem('token') || sessionStorage.getItem('token');
 }
 
-function csvCell(value) {
+export function csvCell(value) {
     const text = value === undefined || value === null ? '' : String(value);
     return `"${text.replace(/"/g, '""')}"`;
 }
 
-function formatCsvAmount(value) {
+export function formatCsvAmount(value) {
     if (value === undefined || value === null) return '';
     return Number(value).toFixed(2).replace('.', ',');
 }
 
-function buildCsv(persons) {
+export function buildCsv(persons) {
     const header = ['Name', 'Straße', 'PLZ', 'Ort', 'Gesamtbetrag', 'Betrag', 'Verwendungszweck', 'Datum'];
     const rows = [header.map(csvCell).join(';')];
 
@@ -62,7 +62,7 @@ function buildCsv(persons) {
     return '\uFEFF' + rows.join('\r\n');
 }
 
-function downloadFile(filename, content, mimeType) {
+export function downloadFile(filename, content, mimeType) {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
 

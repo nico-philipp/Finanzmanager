@@ -1,4 +1,3 @@
-const API_BASE = 'https://api.pottanker.de';
 const API_TEST = 'https://dev.pottanker.de';
 
 let currentUserId = null;
@@ -42,65 +41,6 @@ function hideAllSections() {
 }
 
 // Hilfsfunktion: Vereinfacht den API Aufruf
-async function authorizedFetch(endpoint, method = 'GET', body = null) {
-    const token = getToken();
-
-    if (!token) {
-        console.warn('Kein Token gefunden - Weiterleitung zum Login');
-        openModal('AuthModal');
-        return Promise.reject(new Error('Nicht authentifiziert'));
-    }
-
-    const options = {
-        method: method,
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-    };
-
-    if (body !== null && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-        options.headers['Content-Type'] = 'application/json';
-        options.body = JSON.stringify(body);
-    }
-
-    try {
-        const response = await fetch(`${API_BASE}/api/Schuldenbuch/${endpoint}`, options);
-
-        if (response.status === 429) {
-            const retryAfter = response.headers.get('Retry-After');
-            const seconds = retryAfter ? parseInt(retryAfter, 10) : null;
-
-            const message = seconds
-                ? `Zu viele Anfragen. Bitte warte noch ${seconds} Sekunden.`
-                : 'Zu viele Anfragen. Bitte warte kurz und versuch es erneut.';
-
-            throw new Error(message);
-        }
-
-        if (response.status === 401) {
-            handleSessionExpired();
-            const sessionError = new Error('Sitzung abgelaufen.');
-            sessionError.sessionExpired = true;
-            throw sessionError;
-        }
-
-        if (!response.ok) {
-            let errorMsg = `Fehler ${response.status}`;
-            try {
-                const errorData = await response.json();
-                errorMsg = errorData.message || errorData.title || errorData.detail || errorMsg;
-            } catch (e) {}
-            throw new Error(errorMsg);
-        }
-
-        if (response.status === 204) return null;
-
-        return await response.json();
-    } catch (error) {
-        console.error(`API Fehler bei ${method} ${endpoint}:`, error);
-        throw error;
-    }
-}
 
 //#endregion
 
@@ -217,31 +157,6 @@ function clearUserViews() {
     document.getElementById('Finanzen-Container').innerHTML = '';
 }
 
-function hideSessionToast() {
-    document.getElementById('session-toast').classList.add('hidden');
-}
-
-function showFormError(elementId, error) {
-    if (error.sessionExpired) return; // Login-Fenster übernimmt die Meldung
-
-    const el = document.getElementById(elementId);
-    el.textContent = error.message;
-    el.classList.remove('hidden');
-}
-
-function clearFormError(elementId) {
-    const el = document.getElementById(elementId);
-    el.textContent = '';
-    el.classList.add('hidden');
-}
-
-function clearAllFormErrors() {
-    document.querySelectorAll('.form-error').forEach((el) => {
-        el.textContent = '';
-        el.classList.add('hidden');
-    });
-}
-
 function showLogoutToast() {
     const toast = document.getElementById('logout-toast');
     toast.classList.remove('hidden', 'fade-out');
@@ -279,15 +194,6 @@ function showRateLimitCountdown(seconds) {
             updateText();
         }
     }, 1000);
-}
-
-function openModal(modalId) {
-    clearAllFormErrors();
-    document.getElementById(modalId).classList.remove('hidden');
-}
-
-function closeModal(modalId) {
-    document.getElementById(modalId).classList.add('hidden');
 }
 
 //#endregion

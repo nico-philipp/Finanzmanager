@@ -8,8 +8,21 @@ import * as navigation from './navigation.js';
 import * as schulden from './schulden.js';
 import * as finanzen from './finanzen.js';
 import * as auth from './auth.js';
+import * as settings from './settings.js';
+import * as exportModule from './export.js';
 
-Object.assign(window, utils, api, modals, navigation, schulden, finanzen, auth);
+Object.assign(
+    window,
+    utils,
+    api,
+    modals,
+    navigation,
+    schulden,
+    finanzen,
+    auth,
+    settings,
+    exportModule
+);
 
 document.addEventListener('DOMContentLoaded', () => {
     if (!utils.getToken()) {

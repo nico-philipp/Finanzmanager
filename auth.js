@@ -1,4 +1,4 @@
-// Authentifizierung: Login, Registrierung, Passwort, Logout, Sitzung (ES-Modul)
+// Authentifizierung: Login, Registrierung, Passwort, E-Mail, Logout, Sitzung (ES-Modul)
 import { getToken } from './utils.js';
 import { openModal, closeModal, hideSessionToast } from './modals.js';
 import { openDashboard } from './navigation.js';
@@ -9,6 +9,14 @@ import { API_BASE } from './api.js';
 let currentUserId = null;
 let rateLimitInterval = null; // Globale Variable für das Rate-Limit-Intervall
 let authMode = 'login';
+
+// Gemeinsame Header für geschützte Aufrufe
+function authHeaders() {
+    return {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getToken()}`,
+    };
+}
 
 // Token weg, Login-Fenster mit Hinweis öffnen
 export function handleSessionExpired() {
@@ -234,10 +242,7 @@ export async function changePassword(event) {
     try {
         const response = await fetch(`${API_BASE}/api/Auth/change-password`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${getToken()}`,
-            },
+            headers: authHeaders(),
             body: JSON.stringify({ currentPassword, newPassword }),
         });
 
@@ -261,6 +266,57 @@ export async function changePassword(event) {
         logout();
     } catch (error) {
         alert('Netzwerk-Fehler: ' + error.message);
+    }
+}
+
+// Aktuell hinterlegte E-Mail im Konto-Tab anzeigen
+export async function loadAccountEmail() {
+    const label = document.getElementById('account-email-current');
+    label.textContent = 'Lade...';
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/email`, { headers: authHeaders() });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        label.textContent = data.email
+            ? `Hinterlegt: ${data.email}`
+            : 'Noch keine E-Mail-Adresse hinterlegt. Bitte eintragen, damit ein Passwort-Reset möglich ist.';
+    } catch (error) {
+        label.textContent = 'E-Mail konnte nicht geladen werden.';
+    }
+}
+
+// E-Mail ändern (verlangt das aktuelle Passwort)
+export async function changeEmail(event) {
+    event.preventDefault();
+
+    const newEmail = document.getElementById('ce-new').value;
+    const currentPassword = document.getElementById('ce-password').value;
+    const errorEl = document.getElementById('account-error');
+    errorEl.classList.add('hidden');
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/change-email`, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ currentPassword, newEmail }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            errorEl.textContent = data.message || `HTTP Fehler ${response.status}`;
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        document.getElementById('change-email-form').reset();
+        alert(data.message);
+        loadAccountEmail();
+    } catch (error) {
+        errorEl.textContent = 'Netzwerk-Fehler: ' + error.message;
+        errorEl.classList.remove('hidden');
     }
 }
 
@@ -295,9 +351,9 @@ export function toggleAuthMode(event) {
         authMode === 'login'
             ? 'Noch kein Konto? <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>'
             : 'Bereits registriert? <a href="#" onclick="toggleAuthMode(event)">Zum Login</a>';
-            
-            document.getElementById('emailRow').classList.toggle('hidden', authMode === 'login');
-document.getElementById('consentRow').classList.toggle('hidden', authMode === 'login');
+
+    document.getElementById('emailRow').classList.toggle('hidden', authMode === 'login');
+    document.getElementById('consentRow').classList.toggle('hidden', authMode === 'login');
 }
 
 export function handleAuthSubmit(event) {

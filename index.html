@@ -319,6 +319,13 @@
                         <button
                             type="button"
                             class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-account', this); loadAccountEmail()"
+                        >
+                            Konto
+                        </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
                             onclick="showSettingsPanel('panel-theme', this)"
                         >
                             Darstellung
@@ -381,6 +388,29 @@
                                         Schließen
                                     </button>
                                     <button type="submit" class="btn-success">Ändern</button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section id="panel-account" class="settings-panel hidden">
+                            <p id="account-email-current">Lade...</p>
+                            <form id="change-email-form" onsubmit="changeEmail(event)">
+                                <div class="form-group">
+                                    <label for="ce-new">Neue E-Mail-Adresse</label>
+                                    <input type="email" id="ce-new" autocomplete="email" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="ce-password">Aktuelles Passwort</label>
+                                    <input
+                                        type="password"
+                                        id="ce-password"
+                                        autocomplete="current-password"
+                                        required
+                                    />
+                                </div>
+                                <p id="account-error" class="form-error hidden"></p>
+                                <div class="modal-buttons">
+                                    <button type="submit" class="btn-success">Speichern</button>
                                 </div>
                             </form>
                         </section>
@@ -496,15 +526,15 @@
                         <input type="number" id="finance-day" min="1" max="31" required />
                     </div>
                     <div class="form-group">
-    <label for="finance-interval">Intervall:</label>
-    <select id="finance-interval">
-        <option value="1">Monatlich</option>
-        <option value="2">Alle 2 Monate</option>
-        <option value="3">Alle 3 Monate</option>
-        <option value="6">Alle 6 Monate</option>
-        <option value="12">Jährlich</option>
-    </select>
-</div>
+                        <label for="finance-interval">Intervall:</label>
+                        <select id="finance-interval">
+                            <option value="1">Monatlich</option>
+                            <option value="2">Alle 2 Monate</option>
+                            <option value="3">Alle 3 Monate</option>
+                            <option value="6">Alle 6 Monate</option>
+                            <option value="12">Jährlich</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label for="finance-end">Enddatum (optional):</label>
                         <input type="date" id="finance-end" />
@@ -569,37 +599,44 @@
                     </div>
 
                     <div class="form-group">
-    <label for="authPassword">Passwort</label>
-    <input type="password" id="authPassword" placeholder="Passwort" required />
-    <span
-        class="password-toggle-link"
-        onclick="togglePasswordVisibility('authPassword', this)"
-        >Passwort anzeigen</span
-    >
-</div>
+                        <label for="authPassword">Passwort</label>
+                        <input type="password" id="authPassword" placeholder="Passwort" required />
+                        <span
+                            class="password-toggle-link"
+                            onclick="togglePasswordVisibility('authPassword', this)"
+                            >Passwort anzeigen</span
+                        >
+                    </div>
 
-<div id="emailRow" class="form-group hidden">
-    <label for="authEmail">E-Mail-Adresse:</label>
-    <input type="email" id="authEmail" placeholder="z.B. name@example.de" autocomplete="email" />
-</div>
+                    <div id="emailRow" class="form-group hidden">
+                        <label for="authEmail">E-Mail-Adresse:</label>
+                        <input
+                            type="email"
+                            id="authEmail"
+                            placeholder="z.B. name@example.de"
+                            autocomplete="email"
+                        />
+                    </div>
 
-<div class="form-group checkbox-group">
-    <label class="checkbox-container">
-        <input type="checkbox" id="authRememberMe" />
-        <span class="custom-checkbox"></span>
-        Angemeldet bleiben
-    </label>
-</div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="authRememberMe" />
+                            <span class="custom-checkbox"></span>
+                            Angemeldet bleiben
+                        </label>
+                    </div>
 
-<div id="consentRow" class="form-group checkbox-group hidden">
-    <label class="checkbox-container">
-        <input type="checkbox" id="authConsent" />
-        <span class="custom-checkbox"></span>
-        Ich habe die
-        <a href="#" onclick="openModal('DatenschutzModal'); return false;">Datenschutzerklärung</a>
-        gelesen und stimme zu.
-    </label>
-</div>
+                    <div id="consentRow" class="form-group checkbox-group hidden">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="authConsent" />
+                            <span class="custom-checkbox"></span>
+                            Ich habe die
+                            <a href="#" onclick="openModal('DatenschutzModal'); return false;"
+                                >Datenschutzerklärung</a
+                            >
+                            gelesen und stimme zu.
+                        </label>
+                    </div>
 
                     <div class="modal-buttons">
                         <button type="submit" id="authSubmitBtn" class="btn-primary">Login</button>

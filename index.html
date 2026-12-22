@@ -569,22 +569,37 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="authPassword">Passwort</label>
-                        <input type="password" id="authPassword" placeholder="Passwort" required />
-                        <span
-                            class="password-toggle-link"
-                            onclick="togglePasswordVisibility('authPassword', this)"
-                            >Passwort anzeigen</span
-                        >
-                    </div>
+    <label for="authPassword">Passwort</label>
+    <input type="password" id="authPassword" placeholder="Passwort" required />
+    <span
+        class="password-toggle-link"
+        onclick="togglePasswordVisibility('authPassword', this)"
+        >Passwort anzeigen</span
+    >
+</div>
 
-                    <div class="form-group checkbox-group">
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="authRememberMe" />
-                            <span class="custom-checkbox"></span>
-                            Angemeldet bleiben
-                        </label>
-                    </div>
+<div id="emailRow" class="form-group hidden">
+    <label for="authEmail">E-Mail-Adresse:</label>
+    <input type="email" id="authEmail" placeholder="z.B. name@example.de" autocomplete="email" />
+</div>
+
+<div class="form-group checkbox-group">
+    <label class="checkbox-container">
+        <input type="checkbox" id="authRememberMe" />
+        <span class="custom-checkbox"></span>
+        Angemeldet bleiben
+    </label>
+</div>
+
+<div id="consentRow" class="form-group checkbox-group hidden">
+    <label class="checkbox-container">
+        <input type="checkbox" id="authConsent" />
+        <span class="custom-checkbox"></span>
+        Ich habe die
+        <a href="#" onclick="openModal('DatenschutzModal'); return false;">Datenschutzerklärung</a>
+        gelesen und stimme zu.
+    </label>
+</div>
 
                     <div class="modal-buttons">
                         <button type="submit" id="authSubmitBtn" class="btn-primary">Login</button>
@@ -599,6 +614,6 @@
         </div>
         <!--#endregion AuthModal-->
 
-        <script type="module" src="main.js?v=5"></script>
+        <script type="module" src="main.js?v=6"></script>
     </body>
 </html>

@@ -155,12 +155,24 @@ export async function login() {
 export async function register() {
     const username = document.getElementById('authUsername').value;
     const password = document.getElementById('authPassword').value;
+    const email = document.getElementById('authEmail').value;
+    const consentAccepted = document.getElementById('authConsent').checked;
+
+    if (!email.trim()) {
+        alert('Bitte gib eine E-Mail-Adresse an.');
+        return;
+    }
+
+    if (!consentAccepted) {
+        alert('Bitte stimme der Datenschutzerklärung zu.');
+        return;
+    }
 
     try {
         const response = await fetch(`${API_BASE}/api/Auth/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password }),
+            body: JSON.stringify({ username, password, email, consentAccepted }),
         });
 
         const responseText = await response.text();
@@ -173,28 +185,30 @@ export async function register() {
 
         if (!response.ok) {
             const errorMsg =
-                data.detail || data.title || data.message || `HTTP Fehler ${response.status}`;
+                data.message || data.detail || data.title || `HTTP Fehler ${response.status}`;
             alert('Fehler: ' + errorMsg);
-        } else {
-            currentUserId = data.id;
-            const rememberMe = document.getElementById('authRememberMe').checked;
-            if (rememberMe) {
-                localStorage.setItem('token', data.token);
-            } else {
-                sessionStorage.setItem('token', data.token);
-            }
-
-            console.log('Token gespeichert');
-            clearUserViews();
-            updateCurrentUser();
-            if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
-                loadPersonsFromDB();
-            }
-            hideSessionToast();
-            closeModal('AuthModal');
-            document.getElementById('authUsername').value = '';
-            document.getElementById('authPassword').value = '';
+            return;
         }
+
+        currentUserId = data.id;
+        const rememberMe = document.getElementById('authRememberMe').checked;
+        if (rememberMe) {
+            localStorage.setItem('token', data.token);
+        } else {
+            sessionStorage.setItem('token', data.token);
+        }
+
+        clearUserViews();
+        updateCurrentUser();
+        if (!document.getElementById('SchuldenSection').classList.contains('hidden')) {
+            loadPersonsFromDB();
+        }
+        hideSessionToast();
+        closeModal('AuthModal');
+        document.getElementById('authUsername').value = '';
+        document.getElementById('authPassword').value = '';
+        document.getElementById('authEmail').value = '';
+        document.getElementById('authConsent').checked = false;
     } catch (error) {
         alert('Netzwerk-Fehler: ' + error.message);
     }
@@ -281,6 +295,9 @@ export function toggleAuthMode(event) {
         authMode === 'login'
             ? 'Noch kein Konto? <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>'
             : 'Bereits registriert? <a href="#" onclick="toggleAuthMode(event)">Zum Login</a>';
+            
+            document.getElementById('emailRow').classList.toggle('hidden', authMode === 'login');
+document.getElementById('consentRow').classList.toggle('hidden', authMode === 'login');
 }
 
 export function handleAuthSubmit(event) {

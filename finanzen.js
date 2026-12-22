@@ -136,6 +136,7 @@ export async function saveFinance(event) {
         totalAmount: kind === 'Schuld' && totalRaw !== '' ? Number(totalRaw) : null,
         rate: Number(document.getElementById('finance-rate').value),
         startDate: document.getElementById('finance-start').value,
+        intervalMonths: Number(document.getElementById('finance-interval').value),
         paymentDay: Number(document.getElementById('finance-day').value),
         endDate: endRaw !== '' ? endRaw : null,
         note: noteRaw !== '' ? noteRaw : null,

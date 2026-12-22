@@ -382,4 +382,277 @@
                                 <div class="modal-buttons">
                                     <button
                                         type="button"
-                                        class="btn-
+                                        class="btn-secondary"
+                                        onclick="closeModal('SettingsModal')"
+                                    >
+                                        Schließen
+                                    </button>
+                                    <button type="submit" class="btn-success">Ändern</button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section id="panel-account" class="settings-panel hidden">
+                            <p id="account-email-current">Lade...</p>
+                            <form id="change-email-form" onsubmit="changeEmail(event)">
+                                <div class="form-group">
+                                    <label for="ce-new">Neue E-Mail-Adresse</label>
+                                    <input type="email" id="ce-new" autocomplete="email" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="ce-password">Aktuelles Passwort</label>
+                                    <input
+                                        type="password"
+                                        id="ce-password"
+                                        autocomplete="current-password"
+                                        required
+                                    />
+                                </div>
+                                <p id="account-error" class="form-error hidden"></p>
+                                <div class="modal-buttons">
+                                    <button type="submit" class="btn-success">Speichern</button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section id="panel-export" class="settings-panel hidden">
+                            <p>Wähle die Personen, die exportiert werden sollen.</p>
+                            <div class="export-toolbar">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="toggleAllExportPersons()"
+                                >
+                                    Alle umschalten
+                                </button>
+                            </div>
+                            <div id="export-persons" class="export-list"></div>
+                            <div class="modal-buttons">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="exportData('csv')"
+                                >
+                                    CSV
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn-success"
+                                    onclick="exportData('json')"
+                                >
+                                    JSON
+                                </button>
+                            </div>
+                            <p id="export-error" class="form-error hidden"></p>
+                        </section>
+
+                        <section id="panel-theme" class="settings-panel hidden">
+                            <div class="form-group">
+                                <label for="theme-select">Farbschema</label>
+                                <select id="theme-select" onchange="applyTheme(this.value)">
+                                    <option value="dark">Dunkel</option>
+                                    <option value="light">Hell</option>
+                                </select>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--#endregion SettingsModal-->
+
+        <!--#region ConfirmExportModal-->
+        <div id="ConfirmExportModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Export starten?</h3>
+                <p id="export-confirm-text"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmExportModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-success" onclick="confirmExport()">
+                        Exportieren
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmExportModal-->
+
+        <!--#region AddFinanceModal-->
+        <div id="AddFinanceModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Neuer Eintrag</h3>
+                <form id="add-finance-form" onsubmit="saveFinance(event)">
+                    <div class="form-group">
+                        <label for="finance-title">Bezeichnung:</label>
+                        <input
+                            type="text"
+                            id="finance-title"
+                            required
+                            placeholder="z.B. Internet, Ratenkauf Couch"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-kind">Art:</label>
+                        <select id="finance-kind" onchange="toggleFinanceTotal()">
+                            <option value="Dauerauftrag">Dauerauftrag</option>
+                            <option value="Schuld">Schuld in Raten</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="finance-total-group">
+                        <label for="finance-total">Summe in €:</label>
+                        <input type="number" id="finance-total" step="0.01" placeholder="0,00" />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-rate">Rate in €:</label>
+                        <input
+                            type="number"
+                            id="finance-rate"
+                            step="0.01"
+                            required
+                            placeholder="0,00"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-start">Erster Zahltag:</label>
+                        <input type="date" id="finance-start" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-day">Zahltag im Monat (1 bis 31):</label>
+                        <input type="number" id="finance-day" min="1" max="31" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-interval">Intervall:</label>
+                        <select id="finance-interval">
+                            <option value="1">Monatlich</option>
+                            <option value="2">Alle 2 Monate</option>
+                            <option value="3">Alle 3 Monate</option>
+                            <option value="6">Alle 6 Monate</option>
+                            <option value="12">Jährlich</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-end">Enddatum (optional):</label>
+                        <input type="date" id="finance-end" />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-note">Notiz (optional):</label>
+                        <input type="text" id="finance-note" />
+                    </div>
+                    <p class="finance-hint">
+                        Bei laufenden Sachen den nächsten Zahltag und die noch offene Restsumme
+                        eintragen.
+                    </p>
+                    <p id="finance-error" class="form-error hidden"></p>
+                    <div class="modal-buttons">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="closeModal('AddFinanceModal')"
+                        >
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="btn-success">Speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!--#endregion AddFinanceModal-->
+
+        <!--#region ConfirmDeleteFinanceModal-->
+        <div id="ConfirmDeleteFinanceModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Eintrag wirklich löschen?</h3>
+                <p id="confirm-finance-error" class="form-error hidden"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmDeleteFinanceModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-danger" onclick="deleteFinance()">
+                        Bestätigen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmDeleteFinanceModal-->
+
+        <!--#region AuthModal-->
+        <div id="AuthModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Finanz Manager</h3>
+                <div id="rate-limit-toast" class="rate-limit-inline hidden"></div>
+                <div id="session-toast" class="rate-limit-inline hidden"></div>
+                <div id="logout-toast" class="logout-inline hidden">Erfolgreich ausgeloggt.</div>
+
+                <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <label for="authUsername">Username</label>
+                        <input type="text" id="authUsername" placeholder="Username" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="authPassword">Passwort</label>
+                        <input type="password" id="authPassword" placeholder="Passwort" required />
+                        <span
+                            class="password-toggle-link"
+                            onclick="togglePasswordVisibility('authPassword', this)"
+                            >Passwort anzeigen</span
+                        >
+                    </div>
+
+                    <div id="emailRow" class="form-group hidden">
+                        <label for="authEmail">E-Mail-Adresse:</label>
+                        <input
+                            type="email"
+                            id="authEmail"
+                            placeholder="z.B. name@example.de"
+                            autocomplete="email"
+                        />
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="authRememberMe" />
+                            <span class="custom-checkbox"></span>
+                            Angemeldet bleiben
+                        </label>
+                    </div>
+
+                    <div id="consentRow" class="form-group checkbox-group hidden">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="authConsent" />
+                            <span class="custom-checkbox"></span>
+                            <span class="consent-text">
+                                Ich habe die
+                                <a href="#" onclick="openModal('DatenschutzModal'); return false;"
+                                    >Datenschutzerklärung</a
+                                >
+                                gelesen und stimme zu.
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="submit" id="authSubmitBtn" class="btn-primary">Login</button>
+                    </div>
+
+                    <p class="auth-toggle-text" id="authToggleText">
+                        Noch kein Konto?
+                        <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+        <!--#endregion AuthModal-->
+
+        <script type="module" src="main.js?v=6"></script>
+    </body>
+</html>

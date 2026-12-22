@@ -1,12 +1,30 @@
 // Modale Fenster und Formular-Fehleranzeige (ES-Modul)
 
+const openModalIds = new Set();
+
+function syncBodyScrollLock() {
+    const locked = openModalIds.size > 0;
+    document.documentElement.classList.toggle('modal-open', locked);
+    document.body.classList.toggle('modal-open', locked);
+}
+
 export function openModal(modalId) {
     clearAllFormErrors();
-    document.getElementById(modalId).classList.remove('hidden');
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+
+    modal.classList.remove('hidden');
+    openModalIds.add(modalId);
+    syncBodyScrollLock();
 }
 
 export function closeModal(modalId) {
-    document.getElementById(modalId).classList.add('hidden');
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+    openModalIds.delete(modalId);
+    syncBodyScrollLock();
 }
 
 export function showFormError(elementId, error) {

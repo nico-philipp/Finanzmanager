@@ -71,6 +71,20 @@ body {
     min-height: 100vh;
 }
 
+html.modal-open,
+body.modal-open {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.modal-open {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding-bottom: 40px;
+}
+
 /* ==========================================================================
    LOGO
    ========================================================================== */
@@ -83,9 +97,6 @@ body {
         filter 0.2s ease;
 }
 
-/* Gilt NUR für Desktop-Geräte mit einer echten Maus.
-   Smartphones ignorieren diesen gesamten Block!
-*/
 @media (hover: hover) and (pointer: fine) {
     .home-logo:hover {
         transform: scale(1.05);
@@ -94,9 +105,6 @@ body {
     }
 }
 
-/* Für alle Geräte (inkl. Mobile): Ein kurzer, nativer Touch-Effekt.
-   Das Logo drückt sich beim Tippen minimal ein und wird beim Loslassen SOFORT wieder normal.
-*/
 .home-logo:active {
     transform: scale(0.96);
 }
@@ -340,6 +348,7 @@ h1 {
     box-shadow: 0 12px 30px var(--secondary-hover-box-shadow);
     border-color: var(--secondary-hover-border);
 }
+
 /* ==========================================================================
    MODAL (STANDARD)
    ========================================================================== */
@@ -354,6 +363,11 @@ h1 {
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    box-sizing: border-box;
 }
 
 .modal-content {
@@ -365,19 +379,10 @@ h1 {
     max-width: 500px;
     box-shadow: 0 4px 20px var(--modal-content-box-shadow);
     border: 1px solid var(--border-color);
-}
-
-.modal {
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 16px;
-    box-sizing: border-box;
-}
-
-.modal-content {
     margin: auto;
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
 }
@@ -435,6 +440,10 @@ h1 {
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
 }
 
 .confirm-modal .modal-content {
@@ -467,7 +476,8 @@ h1 {
     color: var(--text-color);
 }
 
-.auth-toggle-text a {
+.auth-toggle-text a,
+.auth-toggle-text a:visited {
     color: var(--accent-gold);
     text-decoration: none;
     font-weight: bold;
@@ -482,11 +492,9 @@ h1 {
 /* ==========================================================================
    SPEZIFISCHES TUNING FÜR DAS AUTH-MODAL (KOMPAKT-REGLEN)
    ========================================================================== */
-
-/* Verengt gezielt NUR das Auth-Modal-Fenster auf max. 360px */
 #AuthModal .modal-content {
     max-width: 360px;
-    padding: 20px 24px; /* Weniger verschwendeter Platz oben und unten */
+    padding: 20px 24px;
 }
 
 #AuthModal .modal-content h3 {
@@ -494,14 +502,13 @@ h1 {
     margin-bottom: 15px;
 }
 
-/* Lässt die Abstände innerhalb des Login-Formulars zusammenschrumpfen */
 #loginForm .form-group,
-#registerForm .form-group {
+#registerForm .form-group,
+#authForm .form-group {
     margin-bottom: 12px;
-    gap: 4px; /* Verringert den Abstand zwischen Label und Input */
+    gap: 4px;
 }
 
-/* Stylt den Umschalter-Link unter dem Passwort dezent */
 .password-toggle-link {
     font-size: 0.75rem;
     color: var(--accent-gold);
@@ -510,35 +517,60 @@ h1 {
     margin-top: 2px;
 }
 
-/* Sorgt dafür, dass die Checkbox-Reile nicht so stark nach unten drückt */
-#loginForm .checkbox-group {
+#loginForm .checkbox-group,
+#authForm .checkbox-group {
     margin-top: 4px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
-/* Macht den Login-Button im Modal zu einem schicken Full-Width-Button */
 #loginForm .modal-buttons,
-#registerForm .modal-buttons {
+#registerForm .modal-buttons,
+#authForm .modal-buttons {
     width: 100%;
 }
 
 #loginForm .btn-primary,
-#registerForm .btn-primary {
-    width: 100%; /* Zieht den Button über die volle Breite */
+#registerForm .btn-primary,
+#authForm .btn-primary {
+    width: 100%;
+    max-width: none;
     padding: 11px;
     font-size: 1rem;
     font-weight: bold;
 }
 
 #loginForm .auth-toggle-text,
-#registerForm .auth-toggle-text {
+#registerForm .auth-toggle-text,
+#authForm .auth-toggle-text {
     margin-top: 15px;
+}
+
+/* Datenschutz-Zeile im Auth-Modal: kein Auseinanderziehen, Theme-Farbe */
+#consentRow .checkbox-container {
+    align-items: flex-start;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#consentRow .custom-checkbox {
+    margin-top: 2px;
+}
+
+#consentRow a,
+#consentRow a:visited {
+    color: var(--accent-gold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+}
+
+#consentRow a:hover {
+    color: var(--accent-gold-hover);
 }
 
 /* ==========================================================================
    TOAST (RATE LIMIT / FEHLER)
    ========================================================================== */
-
 .rate-limit-inline {
     background-color: #e05c5c;
     color: white;
@@ -556,7 +588,6 @@ h1 {
 /* ==========================================================================
    LOGOUT TOAST
    ========================================================================== */
-
 .logout-inline {
     background-color: #3eb8c0;
     color: white;
@@ -580,12 +611,10 @@ h1 {
 /* ==========================================================================
    CUSTOM CHECKBOX („ANGEMELDET BLEIBEN“) CLEANUP
    ========================================================================== */
-
-/* Die umschließende Gruppe braucht etwas Luft nach oben und unten */
 .checkbox-group {
     margin-top: 15px;
     margin-bottom: 20px;
-    display: flex; /* Erzwingt eine saubere Reihe */
+    display: flex;
     justify-content: flex-start;
 }
 
@@ -597,12 +626,10 @@ h1 {
     font-size: 0.9rem;
     color: var(--text-color);
     user-select: none;
-    gap: 10px; /* Perfekter Abstand zwischen Box und Text */
+    gap: 10px;
     width: 100%;
 }
 
-/* Die originale Browser-Checkbox unsichtbar machen, 
-   aber sie MUSS im Layout bleiben, damit sie klickbar ist */
 .checkbox-container input {
     position: absolute;
     opacity: 0;
@@ -610,10 +637,9 @@ h1 {
     height: 18px;
     width: 18px;
     margin: 0;
-    z-index: 2; /* Liegt unsichtbar über unserer custom Box */
+    z-index: 2;
 }
 
-/* Unsere eigene, gestylte Box */
 .custom-checkbox {
     width: 18px;
     height: 18px;
@@ -621,20 +647,18 @@ h1 {
     border: 1px solid var(--border-color);
     border-radius: 4px;
     display: inline-block;
-    flex-shrink: 0; /* Verhindert, dass die Box gequetscht wird */
+    flex-shrink: 0;
     position: relative;
     transition:
         background-color 0.2s,
         border-color 0.2s;
 }
 
-/* Wenn die unsichtbare Checkbox gecheckt ist, färbe unsere Custom-Box gold */
 .checkbox-container input:checked ~ .custom-checkbox {
     background-color: var(--accent-gold);
     border-color: var(--accent-gold);
 }
 
-/* Das Häkchen (standardmäßig versteckt) */
 .custom-checkbox::after {
     content: '';
     position: absolute;
@@ -643,17 +667,15 @@ h1 {
     top: 2px;
     width: 4px;
     height: 8px;
-    border: solid #0b131a; /* Dunkles Häkchen auf goldenem Grund */
+    border: solid #0b131a;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
 }
 
-/* Zeige das Häkchen, wenn ausgewählt */
 .checkbox-container input:checked ~ .custom-checkbox::after {
     display: block;
 }
 
-/* Desktop-Hover */
 @media (hover: hover) and (pointer: fine) {
     .checkbox-container:hover input ~ .custom-checkbox {
         border-color: var(--accent-gold);
@@ -681,12 +703,9 @@ h1 {
     text-decoration: underline;
 }
 
-/* Der Toggle-Button (⋯) */
 /* ==========================================================================
    DROPDOWN MENÜ (SMOOTH BUBBLE DELAY)
    ========================================================================== */
-
-/* Der Toggle-Button (⋯) */
 .menu-toggle {
     background: none !important;
     border: none;
@@ -702,54 +721,42 @@ h1 {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Klick-Effekt (Mobile & Desktop): Drückt sich ein und leuchtet kurz auf */
 .menu-toggle.clicked {
     background: rgba(200, 169, 110, 0.25) !important;
     transform: scale(0.92);
 }
 
-/* Hover-Effekt: Gilt AUSSCHLIESSLICH für Desktop mit Maus */
 @media (hover: hover) and (pointer: fine) {
     .menu-toggle:hover {
         background: rgba(200, 169, 110, 0.1) !important;
     }
 }
 
-/* Das Dropdown im Gemini-Look */
 .dropdown-menu {
     position: absolute;
     top: -6px;
     right: -6px;
     min-width: 170px;
-
-    /* Transparentes Design */
     background: rgba(11, 19, 26, 0.05);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-
     border: 1px solid rgba(200, 169, 110, 0.25);
     border-radius: 14px;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
     overflow: hidden;
     padding: 6px;
     z-index: 999;
-
-    /* Ausgangszustand vor der Animation */
     opacity: 0;
     visibility: hidden;
     transform: scale(0);
     transform-origin: top right;
 }
 
-/* Offener Zustand mit kontrollierter Verzögerung */
 .dropdown-menu.open {
     visibility: visible;
-    /* animation-delay: 0.12s wartet, bis der Button-Klick vorbei ist, 
-     bevor die Blase explodiert */
     animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards;
 }
 
-/* Die Seifenblasen-Animation */
 @keyframes bubblePop {
     0% {
         opacity: 0;
@@ -764,7 +771,6 @@ h1 {
     }
 }
 
-/* Schließ-Animation: Schließt ohne Verzögerung sofort und weich */
 .dropdown-menu:not(.open) {
     transition:
         opacity 0.12s ease,
@@ -772,7 +778,6 @@ h1 {
         visibility 0.12s;
 }
 
-/* Einzelne Menüpunkte */
 .dropdown-item {
     display: flex;
     align-items: center;
@@ -855,22 +860,18 @@ h1 {
 /* ==========================================================================
    PASSWORT ANZEIGEN (TOGGLE EYE BRIGHTNESS)
    ========================================================================== */
-
-/* Für Microsoft Edge */
 input[type='password']::-ms-reveal {
-    filter: invert(1) brightness(2); /* Dreht Schwarz zu Weiß um und macht es maximal hell */
+    filter: invert(1) brightness(2);
     cursor: pointer;
 }
 
-/* Für Google Chrome, Opera und Safari */
 input[type='password']::-webkit-credentials-automfill-button,
 input[type='password']::-webkit-contacts-auto-fill-button {
     filter: invert(1) brightness(2);
 }
 
-/* Falls du ein eigenes Icon/Button im HTML hast (z.B. ein <span> oder <button>) */
 .password-toggle-btn {
-    color: #ffffff !important; /* Erzwingt klares Weiß */
+    color: #ffffff !important;
     opacity: 0.9;
     cursor: pointer;
 }
@@ -920,11 +921,13 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     max-width: 720px;
     width: 95%;
 }
+
 .settings-layout {
     display: flex;
     gap: 16px;
     min-height: 240px;
 }
+
 .settings-nav {
     display: flex;
     flex-direction: column;
@@ -933,6 +936,7 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     padding-right: 12px;
     border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
+
 .settings-nav-item {
     background: none;
     border: none;
@@ -942,17 +946,26 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     border-radius: 6px;
     cursor: pointer;
 }
+
 .settings-nav-item.active {
     background: rgba(212, 175, 55, 0.15);
     color: #d4af37;
 }
+
 .settings-panels {
     flex: 1;
 }
+
+#account-email-current {
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
 @media (max-width: 600px) {
     .settings-layout {
         flex-direction: column;
     }
+
     .settings-nav {
         flex-direction: row;
         border-right: none;

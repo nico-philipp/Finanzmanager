@@ -75,14 +75,7 @@ html.modal-open,
 body.modal-open {
     overflow: hidden;
     overscroll-behavior: none;
-}
-
-body.modal-open {
-    position: fixed;
-    left: 0;
-    right: 0;
-    width: 100%;
-    padding-bottom: 40px;
+    touch-action: none;
 }
 
 /* ==========================================================================
@@ -545,15 +538,20 @@ h1 {
     margin-top: 15px;
 }
 
-/* Datenschutz-Zeile im Auth-Modal: kein Auseinanderziehen, Theme-Farbe */
+/* Datenschutz-Zeile im Auth-Modal: geschlossener Textblock, Theme-Gold */
 #consentRow .checkbox-container {
     align-items: flex-start;
     line-height: 1.45;
-    overflow-wrap: anywhere;
 }
 
 #consentRow .custom-checkbox {
     margin-top: 2px;
+}
+
+#consentRow .consent-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
 }
 
 #consentRow a,

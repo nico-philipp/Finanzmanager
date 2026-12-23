@@ -1148,3 +1148,17 @@ input[type='password']::-webkit-contacts-auto-fill-button {
 .danger-zone .btn-danger {
     align-self: flex-end;
 }
+
+.auth-forgot {
+    text-align: center;
+    margin-top: 8px;
+}
+
+.auth-forgot a {
+    color: var(--accent-gold);
+    text-decoration: none;
+}
+
+.auth-forgot a:hover {
+    text-decoration: underline;
+}

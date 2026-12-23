@@ -475,3 +475,43 @@ export async function forcePasswordChange(event) {
         showError('Netzwerk-Fehler: ' + error.message);
     }
 }
+
+// Bestätigungsdialog öffnen, Passwortfeld leeren
+export function openDeleteAccount() {
+    document.getElementById('delete-account-password').value = '';
+    document.getElementById('delete-account-error').classList.add('hidden');
+    openModal('ConfirmDeleteAccountModal');
+}
+
+// Konto löschen. Bei Erfolg wird ausgeloggt und das Login-Fenster erscheint.
+export async function deleteAccount(event) {
+    event.preventDefault();
+
+    const currentPassword = document.getElementById('delete-account-password').value;
+    const errorEl = document.getElementById('delete-account-error');
+    errorEl.classList.add('hidden');
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/delete-account`, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ currentPassword }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            errorEl.textContent = data.message || `HTTP Fehler ${response.status}`;
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        closeModal('ConfirmDeleteAccountModal');
+        closeModal('SettingsModal');
+        alert(data.message);
+        logout();
+    } catch (error) {
+        errorEl.textContent = 'Netzwerk-Fehler: ' + error.message;
+        errorEl.classList.remove('hidden');
+    }
+}

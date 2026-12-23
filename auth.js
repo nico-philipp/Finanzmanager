@@ -389,13 +389,16 @@ export function closeForgotPassword() {
     openModal('AuthModal');
 }
 
-// Anfrage an das Backend. Die Antwort ist immer gleich, damit niemand herausfindet, ob Username und E-Mail passen.
+// Anfrage an das Backend. Danach zurück zur Login-Maske, Button bleibt während der Anfrage gesperrt.
 export async function sendForgotPassword(event) {
     event.preventDefault();
 
+    const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const username = document.getElementById('forgot-username').value;
     const email = document.getElementById('forgot-email').value;
-    const msgEl = document.getElementById('forgot-message');
+
+    submitBtn.disabled = true;
 
     try {
         const response = await fetch(`${API_BASE}/api/Auth/forgot-password`, {
@@ -405,14 +408,19 @@ export async function sendForgotPassword(event) {
         });
 
         const data = await response.json().catch(() => ({}));
-        msgEl.textContent =
+        alert(
             response.status === 429
                 ? 'Zu viele Anfragen. Bitte warte einen Moment.'
-                : data.message || 'Anfrage gesendet.';
-        msgEl.classList.remove('hidden');
+                : data.message || 'Anfrage gesendet.'
+        );
+
+        form.reset();
+        closeModal('ForgotPasswordModal');
+        openModal('AuthModal');
     } catch (error) {
-        msgEl.textContent = 'Netzwerk-Fehler: ' + error.message;
-        msgEl.classList.remove('hidden');
+        alert('Netzwerk-Fehler: ' + error.message);
+    } finally {
+        submitBtn.disabled = false;
     }
 }
 

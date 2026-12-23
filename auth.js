@@ -389,10 +389,11 @@ export function closeForgotPassword() {
     openModal('AuthModal');
 }
 
-// Anfrage an das Backend, die Antwort ist immer gleich
+// Anfrage an das Backend. Die Antwort ist immer gleich, damit niemand herausfindet, ob Username und E-Mail passen.
 export async function sendForgotPassword(event) {
     event.preventDefault();
 
+    const username = document.getElementById('forgot-username').value;
     const email = document.getElementById('forgot-email').value;
     const msgEl = document.getElementById('forgot-message');
 
@@ -400,7 +401,7 @@ export async function sendForgotPassword(event) {
         const response = await fetch(`${API_BASE}/api/Auth/forgot-password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email }),
+            body: JSON.stringify({ username, email }),
         });
 
         const data = await response.json().catch(() => ({}));

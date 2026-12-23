@@ -659,8 +659,15 @@
 <div id="ForgotPasswordModal" class="modal hidden">
     <div class="modal-content">
         <h3>Passwort vergessen</h3>
-        <p>Gib deine E-Mail-Adresse ein. Du bekommst ein Einmal-Passwort, das 30 Minuten gültig ist.</p>
+        <p>
+            Gib deinen Benutzernamen und die bei dir hinterlegte E-Mail-Adresse ein. Du bekommst ein
+            Einmal-Passwort, das 30 Minuten gültig ist.
+        </p>
         <form id="forgot-form" onsubmit="sendForgotPassword(event)">
+            <div class="form-group">
+                <label for="forgot-username">Benutzername:</label>
+                <input type="text" id="forgot-username" autocomplete="username" required />
+            </div>
             <div class="form-group">
                 <label for="forgot-email">E-Mail-Adresse:</label>
                 <input type="email" id="forgot-email" autocomplete="email" required />
@@ -700,6 +707,6 @@
 </div>
 <!--#endregion ForcePasswordModal-->
 
-        <script type="module" src="main.js?v=7"></script>
+        <script type="module" src="main.js?v=8"></script>
     </body>
 </html>

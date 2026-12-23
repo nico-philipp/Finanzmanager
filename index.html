@@ -17,7 +17,9 @@
                 <div class="dropdown-menu" id="dropdownMenu">
                     <div id="current-user" class="dropdown-user hidden"></div>
                     <button class="dropdown-item" onclick="openSettings()">⚙️ Settings</button>
-                    <button class="dropdown-item" onclick="openModal('ImpressumModal')">Impressum</button>
+                    <button class="dropdown-item" onclick="openModal('ImpressumModal')">
+                        Impressum
+                    </button>
                     <div class="dropdown-divider"></div>
                     <button class="dropdown-item danger" onclick="logout()">Logout</button>
                 </div>
@@ -320,7 +322,10 @@
                         <button
                             type="button"
                             class="settings-nav-item"
-                            onclick="showSettingsPanel('panel-account', this); loadAccountEmail()"
+                            onclick="
+                                showSettingsPanel('panel-account', this);
+                                loadAccountEmail();
+                            "
                         >
                             Konto
                         </button>
@@ -416,9 +421,16 @@
                             </form>
                             <div class="danger-zone">
                                 <p>
-                                    Beim Löschen werden Konto, Personen, Schulden und Finanzeinträge unwiderruflich entfernt.
+                                    Beim Löschen werden Konto, Personen, Schulden und Finanzeinträge
+                                    unwiderruflich entfernt.
                                 </p>
-                                <button type="button" class="btn-danger" onclick="openDeleteAccount()">Konto löschen</button>
+                                <button
+                                    type="button"
+                                    class="btn-danger"
+                                    onclick="openDeleteAccount()"
+                                >
+                                    Konto löschen
+                                </button>
                             </div>
                         </section>
 
@@ -639,7 +651,12 @@
                             <span class="custom-checkbox"></span>
                             <span class="consent-text">
                                 Ich habe die
-                                <a href="#" onclick="openModal('DatenschutzModal'); return false;"
+                                <a
+                                    href="#"
+                                    onclick="
+                                        openModal('DatenschutzModal');
+                                        return false;
+                                    "
                                     >Datenschutzerklärung</a
                                 >
                                 gelesen und stimme zu.
@@ -669,8 +686,8 @@
             <div class="modal-content">
                 <h3>Passwort vergessen</h3>
                 <p>
-                    Gib deinen Benutzernamen und die bei dir hinterlegte E-Mail-Adresse ein. Du bekommst ein
-                    Einmal-Passwort, das 30 Minuten gültig ist.
+                    Gib deinen Benutzernamen und die bei dir hinterlegte E-Mail-Adresse ein. Du
+                    bekommst ein Einmal-Passwort, das 30 Minuten gültig ist.
                 </p>
                 <form id="forgot-form" onsubmit="sendForgotPassword(event)">
                     <div class="form-group">
@@ -697,7 +714,9 @@
         <div id="ForcePasswordModal" class="modal hidden">
             <div class="modal-content">
                 <h3>Neues Passwort festlegen</h3>
-                <p>Du hast ein Einmal-Passwort verwendet. Bitte lege jetzt ein neues Passwort fest.</p>
+                <p>
+                    Du hast ein Einmal-Passwort verwendet. Bitte lege jetzt ein neues Passwort fest.
+                </p>
                 <form id="force-password-form" onsubmit="forcePasswordChange(event)">
                     <div class="form-group">
                         <label for="fp-new">Neues Passwort (mind. 12 Zeichen)</label>
@@ -741,7 +760,11 @@
                 </p>
                 <p>E-Mail: pottanker.finanzmanager@gmail.com</p>
                 <div class="modal-buttons">
-                    <button type="button" class="btn-secondary" onclick="closeModal('ImpressumModal')">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ImpressumModal')"
+                    >
                         Schließen
                     </button>
                 </div>
@@ -765,57 +788,67 @@
 
                 <h4>2. Worum es geht</h4>
                 <p>
-                    Der Finanzmanager ist eine private Webanwendung, mit der du Schulden, Personen und laufende
-                    Finanzposten verwalten kannst. Diese Erklärung beschreibt, welche Daten dabei anfallen.
+                    Der Finanzmanager ist eine private Webanwendung, mit der du Schulden, Personen
+                    und laufende Finanzposten verwalten kannst. Diese Erklärung beschreibt, welche
+                    Daten dabei anfallen.
                 </p>
 
                 <h4>3. Welche Daten verarbeitet werden</h4>
                 <ul>
                     <li>
-                        <strong>Konto:</strong> Benutzername, E-Mail-Adresse, Passwort (nur als nicht umkehrbarer
-                        Hash gespeichert), Zeitpunkt und Fassung deiner Zustimmung zu dieser Erklärung.
+                        <strong>Konto:</strong> Benutzername, E-Mail-Adresse, Passwort (nur als
+                        nicht umkehrbarer Hash gespeichert), Zeitpunkt und Fassung deiner Zustimmung
+                        zu dieser Erklärung.
                     </li>
                     <li>
-                        <strong>Inhalte:</strong> Personen mit Namen und Anschrift, Schulden mit Betrag und
-                        Verwendungszweck, Finanzeinträge mit Rate, Zahltagen und Notizen.
+                        <strong>Inhalte:</strong> Personen mit Namen und Anschrift, Schulden mit
+                        Betrag und Verwendungszweck, Finanzeinträge mit Rate, Zahltagen und Notizen.
                     </li>
                     <li>
-                        <strong>Passwort vergessen:</strong> Das Einmal-Passwort wird nur als Hash gespeichert und
-                        ist 30 Minuten gültig.
+                        <strong>Passwort vergessen:</strong> Das Einmal-Passwort wird nur als Hash
+                        gespeichert und ist 30 Minuten gültig.
                     </li>
                     <li>
-                        <strong>Support-Anfragen:</strong> Die Angaben aus deiner E-Mail, wenn du uns schreibst.
+                        <strong>Support-Anfragen:</strong> Die Angaben aus deiner E-Mail, wenn du
+                        uns schreibst.
                     </li>
                 </ul>
                 <p>
-                    Der Server speichert keine Zugriffsprotokolle mit IP-Adressen. Die Verbindung läuft über
-                    Cloudflare, dort fallen technische Verbindungsdaten an (siehe Abschnitt 6).
+                    Der Server speichert keine Zugriffsprotokolle mit IP-Adressen. Die Verbindung
+                    läuft über Cloudflare, dort fallen technische Verbindungsdaten an (siehe
+                    Abschnitt 6).
                 </p>
 
                 <h4>4. Zwecke und Rechtsgrundlagen</h4>
                 <ul>
                     <li>Bereitstellung der App und deines Kontos: Art. 6 Abs. 1 lit. b DSGVO.</li>
                     <li>
-                        Zustimmung bei der Registrierung: Art. 6 Abs. 1 lit. a DSGVO. Du kannst sie widerrufen,
-                        indem du dein Konto löschst.
+                        Zustimmung bei der Registrierung: Art. 6 Abs. 1 lit. a DSGVO. Du kannst sie
+                        widerrufen, indem du dein Konto löschst.
                     </li>
-                    <li>Sicherheit, Missbrauchsschutz und Betrieb der Server: Art. 6 Abs. 1 lit. f DSGVO.</li>
-                    <li>Beantwortung von Support-Anfragen: Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO.</li>
+                    <li>
+                        Sicherheit, Missbrauchsschutz und Betrieb der Server: Art. 6 Abs. 1 lit. f
+                        DSGVO.
+                    </li>
+                    <li>
+                        Beantwortung von Support-Anfragen: Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO.
+                    </li>
                 </ul>
 
                 <h4>5. Angaben zu anderen Personen</h4>
                 <p>
-                    Namen und Anschriften anderer Personen, die du einträgst, dienen ausschließlich deiner eigenen
-                    Verwaltung. Du bist dafür verantwortlich, sie rechtmäßig zu speichern. Du kannst diese Einträge
-                    jederzeit ändern oder löschen.
+                    Namen und Anschriften anderer Personen, die du einträgst, dienen ausschließlich
+                    deiner eigenen Verwaltung. Du bist dafür verantwortlich, sie rechtmäßig zu
+                    speichern. Du kannst diese Einträge jederzeit ändern oder löschen.
                 </p>
 
                 <h4>6. Empfänger und Dienstleister</h4>
                 <ul>
                     <li>
-                        <strong>Cloudflare, Inc. (USA):</strong> Auslieferung der Oberfläche über Cloudflare Pages
-                        und Weiterleitung der Verbindungen zum Server über einen Cloudflare-Tunnel. Dabei fallen
-                        IP-Adressen und technische Verbindungsdaten an. Hinweise zur Verarbeitung:
+                        <strong>Cloudflare, Inc. (USA):</strong> Auslieferung der Oberfläche über
+                        Cloudflare Pages und Weiterleitung der Verbindungen zum Server über einen
+                        Cloudflare-Tunnel. Dabei fallen IP-Adressen und technische Verbindungsdaten
+                        an. Hinweise zur Verarbeitung:
                         <a
                             href="https://www.cloudflare.com/de-de/privacypolicy/"
                             target="_blank"
@@ -824,8 +857,9 @@
                         >.
                     </li>
                     <li>
-                        <strong>Brevo:</strong> Versand der E-Mails, etwa der Einmal-Passwörter. Dabei werden
-                        Empfängeradresse und Mailinhalt übermittelt. Hinweise zur Verarbeitung:
+                        <strong>Brevo:</strong> Versand der E-Mails, etwa der Einmal-Passwörter.
+                        Dabei werden Empfängeradresse und Mailinhalt übermittelt. Hinweise zur
+                        Verarbeitung:
                         <a
                             href="https://www.brevo.com/de/legal/privacypolicy/"
                             target="_blank"
@@ -834,33 +868,53 @@
                         >.
                     </li>
                     <li>
-                        <strong>Google LLC (USA):</strong> Empfang und Speicherung von Support-E-Mails über Gmail.
-                        Hinweise zur Verarbeitung:
-                        <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener"
+                        <strong>Google LLC (USA):</strong> Empfang und Speicherung von
+                        Support-E-Mails über Gmail. Hinweise zur Verarbeitung:
+                        <a
+                            href="https://policies.google.com/privacy?hl=de"
+                            target="_blank"
+                            rel="noopener"
                             >Datenschutzerklärung von Google</a
                         >.
                     </li>
                 </ul>
                 <p>
-                    Die Anwendung und die Datenbank laufen auf einem eigenen Heimserver. Eine Weitergabe an sonstige
-                    Dritte findet nicht statt.
+                    Die Anwendung und die Datenbank laufen auf einem eigenen Heimserver. Eine
+                    Weitergabe an sonstige Dritte findet nicht statt.
                 </p>
 
                 <h4>7. Speicherdauer</h4>
                 <ul>
-                    <li>Konto und Inhalte: solange das Konto besteht. Nach der Löschung werden sie entfernt.</li>
+                    <li>
+                        Konto und Inhalte: solange das Konto besteht. Nach der Löschung werden sie
+                        entfernt.
+                    </li>
                     <li>Einmal-Passwörter: 30 Minuten ab Erstellung.</li>
                     <li>Support-Anfragen: solange zur Bearbeitung nötig, danach gelöscht.</li>
                     <li>
-                        Protokolle bei Cloudflare und Brevo: nach den Angaben in deren Datenschutzerklärungen.
+                        Protokolle bei Cloudflare und Brevo: nach den Angaben in deren
+                        Datenschutzerklärungen.
+                    </li>
+                    <li>
+                        Anmeldung: Der Anmelde-Cookie bleibt bei „Angemeldet bleiben“ bis zu 30 Tage
+                        nach der letzten Nutzung gültig. Beim Abmelden und beim Löschen des Kontos
+                        wird er ungültig.
                     </li>
                 </ul>
 
-                <h4>8. Speicherung im Browser und Cookies</h4>
+                <h4>8. Cookies und Speicherung im Browser</h4>
                 <p>
-                    Die App setzt selbst keine Cookies. Der Anmelde-Token wird im Browser gespeichert, dauerhaft
-                    wenn du „Angemeldet bleiben“ wählst, sonst nur für die Sitzung. Cloudflare kann technisch
-                    notwendige Cookies setzen, etwa zum Schutz vor Missbrauch.
+                    Die App setzt einen technisch notwendigen Anmelde-Cookie. Er enthält einen
+                    zufälligen Schlüssel, mit dem die Anmeldung erneuert wird. Der Cookie ist nur
+                    für die Adresse des Servers gültig und kann von Skripten nicht ausgelesen
+                    werden. Wählst du „Angemeldet bleiben“, bleibt er bis zu 30 Tage gespeichert und
+                    verlängert sich bei jeder Nutzung. Ohne diese Auswahl wird er beim Schließen des
+                    Browsers gelöscht.
+                </p>
+                <p>
+                    Zusätzlich speichert die App im Browser nur die Einstellung für das Farbschema.
+                    Cloudflare kann technisch notwendige Cookies setzen, etwa zum Schutz vor
+                    Missbrauch.
                 </p>
 
                 <h4>9. Kontakt</h4>
@@ -871,27 +925,31 @@
 
                 <h4>10. Deine Rechte</h4>
                 <p>
-                    Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17),
-                    Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch
-                    (Art. 21). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Zuständig
-                    für Gelsenkirchen ist die Landesbeauftragte für Datenschutz und Informationsfreiheit
-                    Nordrhein-Westfalen.
+                    Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung
+                    (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art.
+                    20) und Widerspruch (Art. 21). Außerdem kannst du dich bei einer
+                    Datenschutz-Aufsichtsbehörde beschweren. Zuständig für Gelsenkirchen ist die
+                    Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.
                 </p>
 
                 <h4>11. Sicherheit</h4>
                 <p>
-                    Passwörter werden nur gehasht gespeichert. Die Verbindung läuft über HTTPS, und Anmeldungen sind
-                    durch Anfragelimits geschützt.
+                    Passwörter werden nur gehasht gespeichert. Die Verbindung läuft über HTTPS, und
+                    Anmeldungen sind durch Anfragelimits geschützt.
                 </p>
 
                 <h4>12. Änderungen</h4>
                 <p>
-                    Diese Erklärung wird angepasst, wenn sich die Verarbeitung ändert. Die aktuelle Fassung hat den
-                    Stand 23.12.2026.
+                    Diese Erklärung wird angepasst, wenn sich die Verarbeitung ändert. Die aktuelle
+                    Fassung hat den Stand 23.12.2026.
                 </p>
 
                 <div class="modal-buttons">
-                    <button type="button" class="btn-secondary" onclick="closeModal('DatenschutzModal')">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('DatenschutzModal')"
+                    >
                         Schließen
                     </button>
                 </div>
@@ -904,12 +962,14 @@
             <div class="modal-content">
                 <h3>Konto wirklich löschen?</h3>
                 <p>
-                    Alle Personen, Schulden und Finanzeinträge werden entfernt. Das lässt sich nicht rückgängig
-                    machen.
+                    Alle Personen, Schulden und Finanzeinträge werden entfernt. Das lässt sich nicht
+                    rückgängig machen.
                 </p>
                 <form id="delete-account-form" onsubmit="deleteAccount(event)">
                     <div class="form-group">
-                        <label for="delete-account-password">Aktuelles Passwort zur Bestätigung:</label>
+                        <label for="delete-account-password"
+                            >Aktuelles Passwort zur Bestätigung:</label
+                        >
                         <input
                             type="password"
                             id="delete-account-password"
@@ -933,6 +993,6 @@
         </div>
         <!--#endregion ConfirmDeleteAccountModal-->
 
-        <script type="module" src="main.js?v=10"></script>
+        <script type="module" src="main.js?v=11"></script>
     </body>
 </html>

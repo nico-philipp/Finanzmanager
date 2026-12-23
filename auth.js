@@ -4,12 +4,12 @@ import { openModal, closeModal, hideSessionToast } from './modals.js';
 import { openDashboard } from './navigation.js';
 import { loadPersonsFromDB, resetSchuldenState } from './schulden.js';
 import { loadFinancesFromDB } from './finanzen.js';
-import { API_BASE } from './api.js';
+import { API_BASE, setAccessToken, clearAccessToken, refreshAccessToken } from './api.js';
 
 let currentUserId = null;
 let rateLimitInterval = null; // Globale Variable für das Rate-Limit-Intervall
 let authMode = 'login';
-let pendingToken = null;      // eingeschränktes Token nach Login mit Einmal-Passwort (nur im Speicher)
+let pendingToken = null; // eingeschränktes Token nach Login mit Einmal-Passwort (nur im Speicher)
 let pendingOldPassword = null; // das verwendete Einmal-Passwort
 
 // Gemeinsame Header für geschützte Aufrufe
@@ -112,30 +112,29 @@ export function showRateLimitCountdown(seconds) {
 export async function login() {
     const username = document.getElementById('authUsername').value;
     const password = document.getElementById('authPassword').value;
+    const rememberMe = document.getElementById('authRememberMe').checked;
 
     try {
         const response = await fetch(`${API_BASE}/api/Auth/login`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password }),
+            body: JSON.stringify({ username, password, rememberMe }),
         });
 
         if (response.ok) {
             const data = await response.json();
+
             if (data.mustChangePassword) {
-    pendingToken = data.token;
-    pendingOldPassword = password;
-    document.getElementById('authPassword').value = '';
-    closeModal('AuthModal');
-    openModal('ForcePasswordModal');
-    return;
-}
-            const rememberMe = document.getElementById('authRememberMe').checked;
-            if (rememberMe) {
-                localStorage.setItem('token', data.token);
-            } else {
-                sessionStorage.setItem('token', data.token);
+                pendingToken = data.token;
+                pendingOldPassword = password;
+                document.getElementById('authPassword').value = '';
+                closeModal('AuthModal');
+                openModal('ForcePasswordModal');
+                return;
             }
+
+            setAccessToken(data.token);
 
             clearUserViews();
             updateCurrentUser();
@@ -175,6 +174,7 @@ export async function register() {
     const password = document.getElementById('authPassword').value;
     const email = document.getElementById('authEmail').value;
     const consentAccepted = document.getElementById('authConsent').checked;
+    const rememberMe = document.getElementById('authRememberMe').checked;
 
     if (!email.trim()) {
         alert('Bitte gib eine E-Mail-Adresse an.');
@@ -189,8 +189,9 @@ export async function register() {
     try {
         const response = await fetch(`${API_BASE}/api/Auth/register`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password, email, consentAccepted }),
+            body: JSON.stringify({ username, password, email, consentAccepted, rememberMe }),
         });
 
         const responseText = await response.text();
@@ -209,12 +210,7 @@ export async function register() {
         }
 
         currentUserId = data.id;
-        const rememberMe = document.getElementById('authRememberMe').checked;
-        if (rememberMe) {
-            localStorage.setItem('token', data.token);
-        } else {
-            sessionStorage.setItem('token', data.token);
-        }
+        setAccessToken(data.token);
 
         clearUserViews();
         updateCurrentUser();
@@ -230,6 +226,38 @@ export async function register() {
     } catch (error) {
         alert('Netzwerk-Fehler: ' + error.message);
     }
+}
+
+// Beim Start: Sitzung über das Refresh-Cookie wiederherstellen, sonst Login-Fenster
+export async function start() {
+    const restored = await refreshAccessToken();
+    updateCurrentUser();
+
+    if (!restored) {
+        openModal('AuthModal');
+        return;
+    }
+
+    loadFinancesFromDB();
+}
+
+export async function logout() {
+    document.getElementById('dropdownMenu').classList.remove('open');
+
+    try {
+        await fetch(`${API_BASE}/api/Auth/logout`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+    } catch (error) {
+        // Netzwerkfehler: lokal trotzdem abmelden
+    }
+
+    clearAccessToken();
+    clearUserViews();
+    updateCurrentUser();
+    openModal('AuthModal');
+    showLogoutToast();
 }
 
 export async function changePassword(event) {
@@ -330,27 +358,6 @@ export async function changeEmail(event) {
     }
 }
 
-export function logout() {
-    document.getElementById('dropdownMenu').classList.remove('open');
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
-    clearUserViews();
-    updateCurrentUser();
-
-    start();
-    showLogoutToast();
-}
-
-export function start() {
-    updateCurrentUser();
-    const token = localStorage.getItem('token');
-    if (!token) {
-        openModal('AuthModal');
-    } else {
-        loadFinancesFromDB();
-    }
-}
-
 export function toggleAuthMode(event) {
     event.preventDefault();
     authMode = authMode === 'login' ? 'register' : 'login';
@@ -439,8 +446,10 @@ export async function forcePasswordChange(event) {
     };
 
     if (newPassword !== repeatPassword) return showError('Die Passwörter stimmen nicht überein.');
-    if (newPassword.length < 12) return showError('Das Passwort muss mindestens 12 Zeichen lang sein.');
-    if (newPassword === pendingOldPassword) return showError('Das neue Passwort muss sich vom Einmal-Passwort unterscheiden.');
+    if (newPassword.length < 12)
+        return showError('Das Passwort muss mindestens 12 Zeichen lang sein.');
+    if (newPassword === pendingOldPassword)
+        return showError('Das neue Passwort muss sich vom Einmal-Passwort unterscheiden.');
 
     if (!pendingToken) {
         alert('Sitzung abgelaufen. Bitte melde dich erneut an.');

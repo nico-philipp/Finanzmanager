@@ -25,11 +25,7 @@ Object.assign(
 );
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (!utils.getToken()) {
-        modals.openModal('AuthModal');
-    } else {
-        finanzen.loadFinancesFromDB();
-    }
+    auth.start();
 });
 
 document.getElementById('menuToggle').addEventListener('click', () => {

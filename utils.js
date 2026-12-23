@@ -29,7 +29,7 @@ export function togglePasswordVisibility(inputId, linkElement) {
 }
 
 export function getToken() {
-    return localStorage.getItem('token') || sessionStorage.getItem('token');
+    return sessionStorage.getItem('token');
 }
 
 export function csvCell(value) {
@@ -43,7 +43,16 @@ export function formatCsvAmount(value) {
 }
 
 export function buildCsv(persons) {
-    const header = ['Name', 'Straße', 'PLZ', 'Ort', 'Gesamtbetrag', 'Betrag', 'Verwendungszweck', 'Datum'];
+    const header = [
+        'Name',
+        'Straße',
+        'PLZ',
+        'Ort',
+        'Gesamtbetrag',
+        'Betrag',
+        'Verwendungszweck',
+        'Datum',
+    ];
     const rows = [header.map(csvCell).join(';')];
 
     persons.forEach((p) => {

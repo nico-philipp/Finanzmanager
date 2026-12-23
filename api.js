@@ -1,4 +1,4 @@
-// API-Zugriff: Token, Anfragen und Fehlerbehandlung (ES-Modul)
+// API-Zugriff: Token, Anfragen, Erneuerung der Sitzung und Fehlerbehandlung (ES-Modul)
 import { getToken } from './utils.js';
 import { openModal } from './modals.js';
 import { handleSessionExpired } from './auth.js';
@@ -6,19 +6,61 @@ import { handleSessionExpired } from './auth.js';
 // Basis-URL der API
 export const API_BASE = 'https://api.pottanker.de';
 
-export async function authorizedFetch(endpoint, method = 'GET', body = null) {
-    const token = getToken();
+// Access-Token liegt nur in der Browsersitzung und ist 15 Minuten gültig
+export function setAccessToken(token) {
+    localStorage.removeItem('token');
+    sessionStorage.setItem('token', token);
+}
 
-    if (!token) {
-        console.warn('Kein Token gefunden - Weiterleitung zum Login');
-        openModal('AuthModal');
-        return Promise.reject(new Error('Nicht authentifiziert'));
+export function clearAccessToken() {
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+}
+
+// Gleichzeitige Erneuerungen werden zu einer einzigen Anfrage zusammengefasst.
+// Sonst würde die zweite den bereits verbrauchten Token erneut senden und alle Sitzungen beenden.
+let refreshPromise = null;
+
+export function refreshAccessToken() {
+    if (!refreshPromise) {
+        refreshPromise = doRefresh().finally(() => {
+            refreshPromise = null;
+        });
     }
+    return refreshPromise;
+}
 
+async function doRefresh() {
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/refresh`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+
+        if (!response.ok) {
+            clearAccessToken();
+            return false;
+        }
+
+        const data = await response.json();
+        setAccessToken(data.token);
+        return true;
+    } catch (error) {
+        return false;
+    }
+}
+
+function buildUrl(endpoint) {
+    return endpoint.startsWith('/')
+        ? `${API_BASE}${endpoint}`
+        : `${API_BASE}/api/Schuldenbuch/${endpoint}`;
+}
+
+async function sendRequest(endpoint, method, body) {
     const options = {
         method: method,
         headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
         },
     };
 
@@ -27,11 +69,32 @@ export async function authorizedFetch(endpoint, method = 'GET', body = null) {
         options.body = JSON.stringify(body);
     }
 
+    return fetch(buildUrl(endpoint), options);
+}
+
+export async function authorizedFetch(endpoint, method = 'GET', body = null) {
+    if (!getToken()) {
+        const restored = await refreshAccessToken();
+        if (!restored) {
+            openModal('AuthModal');
+            throw new Error('Nicht authentifiziert');
+        }
+    }
+
     try {
-        const url = endpoint.startsWith('/')
-            ? `${API_BASE}${endpoint}`
-            : `${API_BASE}/api/Schuldenbuch/${endpoint}`;
-        const response = await fetch(url, options);
+        let response = await sendRequest(endpoint, method, body);
+
+        // Access-Token abgelaufen: einmal erneuern und die Anfrage wiederholen
+        if (response.status === 401) {
+            const restored = await refreshAccessToken();
+            if (!restored) {
+                handleSessionExpired();
+                const sessionError = new Error('Sitzung abgelaufen.');
+                sessionError.sessionExpired = true;
+                throw sessionError;
+            }
+            response = await sendRequest(endpoint, method, body);
+        }
 
         if (response.status === 429) {
             const retryAfter = response.headers.get('Retry-After');
@@ -42,13 +105,6 @@ export async function authorizedFetch(endpoint, method = 'GET', body = null) {
                 : 'Zu viele Anfragen. Bitte warte kurz und versuch es erneut.';
 
             throw new Error(message);
-        }
-
-        if (response.status === 401) {
-            handleSessionExpired();
-            const sessionError = new Error('Sitzung abgelaufen.');
-            sessionError.sessionExpired = true;
-            throw sessionError;
         }
 
         if (!response.ok) {

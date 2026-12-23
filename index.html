@@ -196,3 +196,701 @@
                             required
                             placeholder="0,00"
                         />
+                    </div>
+                    <p id="entry-error" class="form-error hidden"></p>
+                    <div class="modal-buttons">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="closeModal('AddEntryModal')"
+                        >
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="btn-success">Speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- #endregion AddEntryModal -->
+
+        <!-- #region UpdateDebtModal -->
+        <div id="UpdateDebtModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Schuld bearbeiten</h3>
+                <form id="update-entry-form" onsubmit="updateDebt(event)">
+                    <div class="form-group">
+                        <label for="update-debt-id">Schuld-ID:</label>
+                        <input type="text" id="update-debt-id" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label for="update-debt-amount">Differenz eingeben:</label>
+                        <input
+                            type="number"
+                            id="update-debt-amount"
+                            step="0.01"
+                            required
+                            placeholder="5,00 oder -5,00"
+                        />
+                    </div>
+                    <p id="update-debt-error" class="form-error hidden"></p>
+                    <div class="modal-buttons">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="closeModal('UpdateDebtModal')"
+                        >
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="btn-success">Speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- #endregion UpdateDebtModal -->
+
+        <!-- #region ConfirmDeletePersonModal -->
+        <div id="ConfirmDeletePersonModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Sicher das die Person und alle zugehörigen Einträge gelöscht werden sollen?</h3>
+
+                <p id="confirm-person-error" class="form-error hidden"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmDeletePersonModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-danger" onclick="deletePerson(event)">
+                        Bestätigen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- #endregion ConfirmDeletePersonModal -->
+
+        <!-- #region ConfirmDeleteDebtModal -->
+        <div id="ConfirmDeleteDebtModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Sicher das die Schuld gelöscht werden soll?</h3>
+
+                <p id="confirm-debt-error" class="form-error hidden"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmDeleteDebtModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-danger" onclick="deleteDebt()">
+                        Bestätigen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- #endregion ConfirmDeleteDebtModal -->
+
+        <!--#region SettingsModal-->
+        <div id="SettingsModal" class="modal hidden">
+            <div class="modal-content settings-content">
+                <div class="settings-header">
+                    <h3>Settings</h3>
+                    <button
+                        type="button"
+                        class="settings-close"
+                        onclick="closeModal('SettingsModal')"
+                        aria-label="Schließen"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <div class="settings-layout">
+                    <nav class="settings-nav">
+                        <button
+                            type="button"
+                            class="settings-nav-item active"
+                            onclick="showSettingsPanel('panel-password', this)"
+                        >
+                            Passwort ändern
+                        </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-account', this); loadAccountEmail()"
+                        >
+                            Konto
+                        </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-theme', this)"
+                        >
+                            Darstellung
+                        </button>
+                        <button
+                            type="button"
+                            class="settings-nav-item"
+                            onclick="showSettingsPanel('panel-export', this)"
+                        >
+                            Daten exportieren
+                        </button>
+                    </nav>
+
+                    <div class="settings-panels">
+                        <section id="panel-password" class="settings-panel">
+                            <form id="change-password-form" onsubmit="changePassword(event)">
+                                <div class="form-group">
+                                    <label for="cp-current">Aktuelles Passwort</label>
+                                    <input
+                                        type="password"
+                                        id="cp-current"
+                                        autocomplete="current-password"
+                                        required
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="cp-new">Neues Passwort (mind. 12 Zeichen)</label>
+                                    <input
+                                        type="password"
+                                        id="cp-new"
+                                        autocomplete="new-password"
+                                        minlength="12"
+                                        required
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label for="cp-repeat">Neues Passwort wiederholen</label>
+                                    <input
+                                        type="password"
+                                        id="cp-repeat"
+                                        autocomplete="new-password"
+                                        minlength="12"
+                                        required
+                                    />
+                                    <span
+                                        class="password-toggle-link"
+                                        onclick="
+                                            togglePasswordVisibility('cp-new', this);
+                                            togglePasswordVisibility('cp-repeat', this);
+                                        "
+                                        >Passwörter anzeigen</span
+                                    >
+                                </div>
+                                <div class="modal-buttons">
+                                    <button
+                                        type="button"
+                                        class="btn-secondary"
+                                        onclick="closeModal('SettingsModal')"
+                                    >
+                                        Schließen
+                                    </button>
+                                    <button type="submit" class="btn-success">Ändern</button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section id="panel-account" class="settings-panel hidden">
+                            <p id="account-email-current">Lade...</p>
+                            <form id="change-email-form" onsubmit="changeEmail(event)">
+                                <div class="form-group">
+                                    <label for="ce-new">Neue E-Mail-Adresse</label>
+                                    <input type="email" id="ce-new" autocomplete="email" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="ce-password">Aktuelles Passwort</label>
+                                    <input
+                                        type="password"
+                                        id="ce-password"
+                                        autocomplete="current-password"
+                                        required
+                                    />
+                                </div>
+                                <p id="account-error" class="form-error hidden"></p>
+                                <div class="modal-buttons">
+                                    <button type="submit" class="btn-success">Speichern</button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section id="panel-export" class="settings-panel hidden">
+                            <p>Wähle die Personen, die exportiert werden sollen.</p>
+                            <div class="export-toolbar">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="toggleAllExportPersons()"
+                                >
+                                    Alle umschalten
+                                </button>
+                            </div>
+                            <div id="export-persons" class="export-list"></div>
+                            <div class="modal-buttons">
+                                <button
+                                    type="button"
+                                    class="btn-secondary"
+                                    onclick="exportData('csv')"
+                                >
+                                    CSV
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn-success"
+                                    onclick="exportData('json')"
+                                >
+                                    JSON
+                                </button>
+                            </div>
+                            <p id="export-error" class="form-error hidden"></p>
+                        </section>
+
+                        <section id="panel-theme" class="settings-panel hidden">
+                            <div class="form-group">
+                                <label for="theme-select">Farbschema</label>
+                                <select id="theme-select" onchange="applyTheme(this.value)">
+                                    <option value="dark">Dunkel</option>
+                                    <option value="light">Hell</option>
+                                </select>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--#endregion SettingsModal-->
+
+        <!--#region ConfirmExportModal-->
+        <div id="ConfirmExportModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Export starten?</h3>
+                <p id="export-confirm-text"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmExportModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-success" onclick="confirmExport()">
+                        Exportieren
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmExportModal-->
+
+        <!--#region AddFinanceModal-->
+        <div id="AddFinanceModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Neuer Eintrag</h3>
+                <form id="add-finance-form" onsubmit="saveFinance(event)">
+                    <div class="form-group">
+                        <label for="finance-title">Bezeichnung:</label>
+                        <input
+                            type="text"
+                            id="finance-title"
+                            required
+                            placeholder="z.B. Internet, Ratenkauf Couch"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-kind">Art:</label>
+                        <select id="finance-kind" onchange="toggleFinanceTotal()">
+                            <option value="Dauerauftrag">Dauerauftrag</option>
+                            <option value="Schuld">Schuld in Raten</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="finance-total-group">
+                        <label for="finance-total">Summe in €:</label>
+                        <input type="number" id="finance-total" step="0.01" placeholder="0,00" />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-rate">Rate in €:</label>
+                        <input
+                            type="number"
+                            id="finance-rate"
+                            step="0.01"
+                            required
+                            placeholder="0,00"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-start">Erster Zahltag:</label>
+                        <input type="date" id="finance-start" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-day">Zahltag im Monat (1 bis 31):</label>
+                        <input type="number" id="finance-day" min="1" max="31" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-interval">Intervall:</label>
+                        <select id="finance-interval">
+                            <option value="1">Monatlich</option>
+                            <option value="2">Alle 2 Monate</option>
+                            <option value="3">Alle 3 Monate</option>
+                            <option value="6">Alle 6 Monate</option>
+                            <option value="12">Jährlich</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-end">Enddatum (optional):</label>
+                        <input type="date" id="finance-end" />
+                    </div>
+                    <div class="form-group">
+                        <label for="finance-note">Notiz (optional):</label>
+                        <input type="text" id="finance-note" />
+                    </div>
+                    <p class="finance-hint">
+                        Bei laufenden Sachen den nächsten Zahltag und die noch offene Restsumme
+                        eintragen.
+                    </p>
+                    <p id="finance-error" class="form-error hidden"></p>
+                    <div class="modal-buttons">
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="closeModal('AddFinanceModal')"
+                        >
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="btn-success">Speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!--#endregion AddFinanceModal-->
+
+        <!--#region ConfirmDeleteFinanceModal-->
+        <div id="ConfirmDeleteFinanceModal" class="confirm-modal hidden">
+            <div class="modal-content">
+                <h3>Eintrag wirklich löschen?</h3>
+                <p id="confirm-finance-error" class="form-error hidden"></p>
+                <div class="modal-buttons">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="closeModal('ConfirmDeleteFinanceModal')"
+                    >
+                        Abbrechen
+                    </button>
+                    <button type="button" class="btn-danger" onclick="deleteFinance()">
+                        Bestätigen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ConfirmDeleteFinanceModal-->
+
+        <!--#region AuthModal-->
+        <div id="AuthModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Finanz Manager</h3>
+                <div id="rate-limit-toast" class="rate-limit-inline hidden"></div>
+                <div id="session-toast" class="rate-limit-inline hidden"></div>
+                <div id="logout-toast" class="logout-inline hidden">Erfolgreich ausgeloggt.</div>
+
+                <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <label for="authUsername">Username</label>
+                        <input type="text" id="authUsername" placeholder="Username" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="authPassword">Passwort</label>
+                        <input type="password" id="authPassword" placeholder="Passwort" required />
+                        <span
+                            class="password-toggle-link"
+                            onclick="togglePasswordVisibility('authPassword', this)"
+                            >Passwort anzeigen</span
+                        >
+                    </div>
+
+                    <div id="emailRow" class="form-group hidden">
+                        <label for="authEmail">E-Mail-Adresse:</label>
+                        <input
+                            type="email"
+                            id="authEmail"
+                            placeholder="z.B. name@example.de"
+                            autocomplete="email"
+                        />
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="authRememberMe" />
+                            <span class="custom-checkbox"></span>
+                            Angemeldet bleiben
+                        </label>
+                    </div>
+
+                    <div id="consentRow" class="form-group checkbox-group hidden">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="authConsent" />
+                            <span class="custom-checkbox"></span>
+                            Ich habe die
+                            <a href="#" onclick="openModal('DatenschutzModal'); return false;"
+                                >Datenschutzerklärung</a
+                            >
+                            gelesen und stimme zu.
+                        </label>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="submit" id="authSubmitBtn" class="btn-primary">Login</button>
+                    </div>
+
+                    <p class="auth-forgot" id="forgotRow">
+                        <a href="#" onclick="openForgotPassword(event)">Passwort vergessen?</a>
+                    </p>
+
+                    <p class="auth-toggle-text" id="authToggleText">
+                        Noch kein Konto?
+                        <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+        <!--#endregion AuthModal-->
+
+        <!--#region ForgotPasswordModal-->
+        <div id="ForgotPasswordModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Passwort vergessen</h3>
+                <p>
+                    Gib deinen Benutzernamen und die bei dir hinterlegte E-Mail-Adresse ein. Du bekommst ein
+                    Einmal-Passwort, das 30 Minuten gültig ist.
+                </p>
+                <form id="forgot-form" onsubmit="sendForgotPassword(event)">
+                    <div class="form-group">
+                        <label for="forgot-username">Benutzername:</label>
+                        <input type="text" id="forgot-username" autocomplete="username" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="forgot-email">E-Mail-Adresse:</label>
+                        <input type="email" id="forgot-email" autocomplete="email" required />
+                    </div>
+                    <p id="forgot-message" class="hidden"></p>
+                    <div class="modal-buttons">
+                        <button type="button" class="btn-secondary" onclick="closeForgotPassword()">
+                            Zurück
+                        </button>
+                        <button type="submit" class="btn-success">Senden</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!--#endregion ForgotPasswordModal-->
+
+        <!--#region ForcePasswordModal-->
+        <div id="ForcePasswordModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Neues Passwort festlegen</h3>
+                <p>Du hast ein Einmal-Passwort verwendet. Bitte lege jetzt ein neues Passwort fest.</p>
+                <form id="force-password-form" onsubmit="forcePasswordChange(event)">
+                    <div class="form-group">
+                        <label for="fp-new">Neues Passwort (mind. 12 Zeichen)</label>
+                        <input
+                            type="password"
+                            id="fp-new"
+                            minlength="12"
+                            required
+                            autocomplete="new-password"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="fp-repeat">Neues Passwort wiederholen</label>
+                        <input
+                            type="password"
+                            id="fp-repeat"
+                            minlength="12"
+                            required
+                            autocomplete="new-password"
+                        />
+                    </div>
+                    <p id="force-password-error" class="form-error hidden"></p>
+                    <div class="modal-buttons">
+                        <button type="submit" class="btn-success">Speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!--#endregion ForcePasswordModal-->
+
+        <!--#region ImpressumModal-->
+        <div id="ImpressumModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Impressum</h3>
+                <p>
+                    Angaben gemäß § 5 DDG<br />
+                    Nico Philipp<br />
+                    Haidekamp 40<br />
+                    45886 Gelsenkirchen<br />
+                    Deutschland
+                </p>
+                <p>E-Mail: pottanker.finanzmanager@gmail.com</p>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeModal('ImpressumModal')">
+                        Schließen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion ImpressumModal-->
+
+        <!--#region DatenschutzModal-->
+        <div id="DatenschutzModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Datenschutzerklärung</h3>
+                <p>Stand: 23.12.2026</p>
+
+                <h4>1. Verantwortlicher</h4>
+                <p>
+                    Nico Philipp<br />
+                    Haidekamp 40<br />
+                    45886 Gelsenkirchen<br />
+                    E-Mail: pottanker.finanzmanager@gmail.com
+                </p>
+
+                <h4>2. Worum es geht</h4>
+                <p>
+                    Der Finanzmanager ist eine private Webanwendung, mit der du Schulden, Personen und laufende
+                    Finanzposten verwalten kannst. Diese Erklärung beschreibt, welche Daten dabei anfallen.
+                </p>
+
+                <h4>3. Welche Daten verarbeitet werden</h4>
+                <ul>
+                    <li>
+                        <strong>Konto:</strong> Benutzername, E-Mail-Adresse, Passwort (nur als nicht umkehrbarer
+                        Hash gespeichert), Zeitpunkt und Fassung deiner Zustimmung zu dieser Erklärung.
+                    </li>
+                    <li>
+                        <strong>Inhalte:</strong> Personen mit Namen und Anschrift, Schulden mit Betrag und
+                        Verwendungszweck, Finanzeinträge mit Rate, Zahltagen und Notizen.
+                    </li>
+                    <li>
+                        <strong>Passwort vergessen:</strong> Das Einmal-Passwort wird nur als Hash gespeichert und
+                        ist 30 Minuten gültig.
+                    </li>
+                    <li>
+                        <strong>Support-Anfragen:</strong> Die Angaben aus deiner E-Mail, wenn du uns schreibst.
+                    </li>
+                </ul>
+                <p>
+                    Der Server speichert keine Zugriffsprotokolle mit IP-Adressen. Die Verbindung läuft über
+                    Cloudflare, dort fallen technische Verbindungsdaten an (siehe Abschnitt 6).
+                </p>
+
+                <h4>4. Zwecke und Rechtsgrundlagen</h4>
+                <ul>
+                    <li>Bereitstellung der App und deines Kontos: Art. 6 Abs. 1 lit. b DSGVO.</li>
+                    <li>
+                        Zustimmung bei der Registrierung: Art. 6 Abs. 1 lit. a DSGVO. Du kannst sie widerrufen,
+                        indem du dein Konto löschst.
+                    </li>
+                    <li>Sicherheit, Missbrauchsschutz und Betrieb der Server: Art. 6 Abs. 1 lit. f DSGVO.</li>
+                    <li>Beantwortung von Support-Anfragen: Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO.</li>
+                </ul>
+
+                <h4>5. Angaben zu anderen Personen</h4>
+                <p>
+                    Namen und Anschriften anderer Personen, die du einträgst, dienen ausschließlich deiner eigenen
+                    Verwaltung. Du bist dafür verantwortlich, sie rechtmäßig zu speichern. Du kannst diese Einträge
+                    jederzeit ändern oder löschen.
+                </p>
+
+                <h4>6. Empfänger und Dienstleister</h4>
+                <ul>
+                    <li>
+                        <strong>Cloudflare, Inc. (USA):</strong> Auslieferung der Oberfläche über Cloudflare Pages
+                        und Weiterleitung der Verbindungen zum Server über einen Cloudflare-Tunnel. Dabei fallen
+                        IP-Adressen und technische Verbindungsdaten an. Hinweise zur Verarbeitung:
+                        <a
+                            href="https://www.cloudflare.com/de-de/privacypolicy/"
+                            target="_blank"
+                            rel="noopener"
+                            >Datenschutzerklärung von Cloudflare</a
+                        >.
+                    </li>
+                    <li>
+                        <strong>Brevo:</strong> Versand der E-Mails, etwa der Einmal-Passwörter. Dabei werden
+                        Empfängeradresse und Mailinhalt übermittelt. Hinweise zur Verarbeitung:
+                        <a
+                            href="https://www.brevo.com/de/legal/privacypolicy/"
+                            target="_blank"
+                            rel="noopener"
+                            >Datenschutzerklärung von Brevo</a
+                        >.
+                    </li>
+                    <li>
+                        <strong>Google LLC (USA):</strong> Empfang und Speicherung von Support-E-Mails über Gmail.
+                        Hinweise zur Verarbeitung:
+                        <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener"
+                            >Datenschutzerklärung von Google</a
+                        >.
+                    </li>
+                </ul>
+                <p>
+                    Die Anwendung und die Datenbank laufen auf einem eigenen Heimserver. Eine Weitergabe an sonstige
+                    Dritte findet nicht statt.
+                </p>
+
+                <h4>7. Speicherdauer</h4>
+                <ul>
+                    <li>Konto und Inhalte: solange das Konto besteht. Nach der Löschung werden sie entfernt.</li>
+                    <li>Einmal-Passwörter: 30 Minuten ab Erstellung.</li>
+                    <li>Support-Anfragen: solange zur Bearbeitung nötig, danach gelöscht.</li>
+                    <li>
+                        Protokolle bei Cloudflare und Brevo: nach den Angaben in deren Datenschutzerklärungen.
+                    </li>
+                </ul>
+
+                <h4>8. Speicherung im Browser und Cookies</h4>
+                <p>
+                    Die App setzt selbst keine Cookies. Der Anmelde-Token wird im Browser gespeichert, dauerhaft
+                    wenn du „Angemeldet bleiben“ wählst, sonst nur für die Sitzung. Cloudflare kann technisch
+                    notwendige Cookies setzen, etwa zum Schutz vor Missbrauch.
+                </p>
+
+                <h4>9. Kontakt</h4>
+                <p>
+                    Für Support, Auskünfte und Anfragen zu deinen Daten schreibe an
+                    pottanker.finanzmanager@gmail.com.
+                </p>
+
+                <h4>10. Deine Rechte</h4>
+                <p>
+                    Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17),
+                    Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch
+                    (Art. 21). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Zuständig
+                    für Gelsenkirchen ist die Landesbeauftragte für Datenschutz und Informationsfreiheit
+                    Nordrhein-Westfalen.
+                </p>
+
+                <h4>11. Sicherheit</h4>
+                <p>
+                    Passwörter werden nur gehasht gespeichert. Die Verbindung läuft über HTTPS, und Anmeldungen sind
+                    durch Anfragelimits geschützt.
+                </p>
+
+                <h4>12. Änderungen</h4>
+                <p>
+                    Diese Erklärung wird angepasst, wenn sich die Verarbeitung ändert. Die aktuelle Fassung hat den
+                    Stand 23.12.2026.
+                </p>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeModal('DatenschutzModal')">
+                        Schließen
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--#endregion DatenschutzModal-->
+
+        <script type="module" src="main.js?v=9"></script>
+    </body>
+</html>

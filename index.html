@@ -643,7 +643,9 @@
                     <div class="modal-buttons">
                         <button type="submit" id="authSubmitBtn" class="btn-primary">Login</button>
                     </div>
-
+<p class="auth-forgot" id="forgotRow">
+    <a href="#" onclick="openForgotPassword(event)">Passwort vergessen?</a>
+</p>
                     <p class="auth-toggle-text" id="authToggleText">
                         Noch kein Konto?
                         <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>
@@ -652,7 +654,52 @@
             </div>
         </div>
         <!--#endregion AuthModal-->
+        
+        <!--#region ForgotPasswordModal-->
+<div id="ForgotPasswordModal" class="modal hidden">
+    <div class="modal-content">
+        <h3>Passwort vergessen</h3>
+        <p>Gib deine E-Mail-Adresse ein. Du bekommst ein Einmal-Passwort, das 30 Minuten gültig ist.</p>
+        <form id="forgot-form" onsubmit="sendForgotPassword(event)">
+            <div class="form-group">
+                <label for="forgot-email">E-Mail-Adresse:</label>
+                <input type="email" id="forgot-email" autocomplete="email" required />
+            </div>
+            <p id="forgot-message" class="hidden"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-secondary" onclick="closeForgotPassword()">
+                    Zurück
+                </button>
+                <button type="submit" class="btn-success">Senden</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!--#endregion ForgotPasswordModal-->
 
-        <script type="module" src="main.js?v=6"></script>
+<!--#region ForcePasswordModal-->
+<div id="ForcePasswordModal" class="modal hidden">
+    <div class="modal-content">
+        <h3>Neues Passwort festlegen</h3>
+        <p>Du hast ein Einmal-Passwort verwendet. Bitte lege jetzt ein neues Passwort fest.</p>
+        <form id="force-password-form" onsubmit="forcePasswordChange(event)">
+            <div class="form-group">
+                <label for="fp-new">Neues Passwort (mind. 12 Zeichen)</label>
+                <input type="password" id="fp-new" minlength="12" required autocomplete="new-password" />
+            </div>
+            <div class="form-group">
+                <label for="fp-repeat">Neues Passwort wiederholen</label>
+                <input type="password" id="fp-repeat" minlength="12" required autocomplete="new-password" />
+            </div>
+            <p id="force-password-error" class="form-error hidden"></p>
+            <div class="modal-buttons">
+                <button type="submit" class="btn-success">Speichern</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!--#endregion ForcePasswordModal-->
+
+        <script type="module" src="main.js?v=7"></script>
     </body>
 </html>

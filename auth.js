@@ -9,6 +9,8 @@ import { API_BASE } from './api.js';
 let currentUserId = null;
 let rateLimitInterval = null; // Globale Variable für das Rate-Limit-Intervall
 let authMode = 'login';
+let pendingToken = null;      // eingeschränktes Token nach Login mit Einmal-Passwort (nur im Speicher)
+let pendingOldPassword = null; // das verwendete Einmal-Passwort
 
 // Gemeinsame Header für geschützte Aufrufe
 function authHeaders() {
@@ -120,6 +122,14 @@ export async function login() {
 
         if (response.ok) {
             const data = await response.json();
+            if (data.mustChangePassword) {
+    pendingToken = data.token;
+    pendingOldPassword = password;
+    document.getElementById('authPassword').value = '';
+    closeModal('AuthModal');
+    openModal('ForcePasswordModal');
+    return;
+}
             const rememberMe = document.getElementById('authRememberMe').checked;
             if (rememberMe) {
                 localStorage.setItem('token', data.token);
@@ -354,6 +364,7 @@ export function toggleAuthMode(event) {
 
     document.getElementById('emailRow').classList.toggle('hidden', authMode === 'login');
     document.getElementById('consentRow').classList.toggle('hidden', authMode === 'login');
+    document.getElementById('forgotRow').classList.toggle('hidden', authMode === 'register');
 }
 
 export function handleAuthSubmit(event) {
@@ -362,5 +373,96 @@ export function handleAuthSubmit(event) {
         login();
     } else {
         register();
+    }
+}
+
+// Passwort-vergessen-Dialog öffnen
+export function openForgotPassword(event) {
+    event.preventDefault();
+    closeModal('AuthModal');
+    document.getElementById('forgot-message').classList.add('hidden');
+    openModal('ForgotPasswordModal');
+}
+
+export function closeForgotPassword() {
+    closeModal('ForgotPasswordModal');
+    openModal('AuthModal');
+}
+
+// Anfrage an das Backend, die Antwort ist immer gleich
+export async function sendForgotPassword(event) {
+    event.preventDefault();
+
+    const email = document.getElementById('forgot-email').value;
+    const msgEl = document.getElementById('forgot-message');
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/forgot-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+        msgEl.textContent =
+            response.status === 429
+                ? 'Zu viele Anfragen. Bitte warte einen Moment.'
+                : data.message || 'Anfrage gesendet.';
+        msgEl.classList.remove('hidden');
+    } catch (error) {
+        msgEl.textContent = 'Netzwerk-Fehler: ' + error.message;
+        msgEl.classList.remove('hidden');
+    }
+}
+
+// Pflicht-Passwortänderung nach Login mit Einmal-Passwort
+export async function forcePasswordChange(event) {
+    event.preventDefault();
+
+    const newPassword = document.getElementById('fp-new').value;
+    const repeatPassword = document.getElementById('fp-repeat').value;
+    const errorEl = document.getElementById('force-password-error');
+    errorEl.classList.add('hidden');
+
+    const showError = (text) => {
+        errorEl.textContent = text;
+        errorEl.classList.remove('hidden');
+    };
+
+    if (newPassword !== repeatPassword) return showError('Die Passwörter stimmen nicht überein.');
+    if (newPassword.length < 12) return showError('Das Passwort muss mindestens 12 Zeichen lang sein.');
+    if (newPassword === pendingOldPassword) return showError('Das neue Passwort muss sich vom Einmal-Passwort unterscheiden.');
+
+    if (!pendingToken) {
+        alert('Sitzung abgelaufen. Bitte melde dich erneut an.');
+        closeModal('ForcePasswordModal');
+        openModal('AuthModal');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/Auth/change-password`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${pendingToken}`,
+            },
+            body: JSON.stringify({ currentPassword: pendingOldPassword, newPassword }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            return showError(data.message || `HTTP Fehler ${response.status}`);
+        }
+
+        pendingToken = null;
+        pendingOldPassword = null;
+        document.getElementById('force-password-form').reset();
+        closeModal('ForcePasswordModal');
+        alert('Neues Passwort gesetzt. Bitte melde dich jetzt mit dem neuen Passwort an.');
+        openModal('AuthModal');
+    } catch (error) {
+        showError('Netzwerk-Fehler: ' + error.message);
     }
 }

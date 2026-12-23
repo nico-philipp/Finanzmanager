@@ -1162,3 +1162,14 @@ input[type='password']::-webkit-contacts-auto-fill-button {
 .auth-forgot a:hover {
     text-decoration: underline;
 }
+
+/* Ansicht-Filter (Alle / Daueraufträge / Lastschrift) links unter dem Zurück-Button */
+.sort-bar.view-filter {
+    justify-content: flex-start;
+    margin-bottom: 8px;
+}
+
+.sort-bar.view-filter label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}

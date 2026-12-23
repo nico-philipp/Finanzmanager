@@ -1090,3 +1090,61 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     padding: 6px 0;
     cursor: pointer;
 }
+
+/* ==========================================================================
+   DATENSCHUTZ, IMPRESSUM & DANGER ZONE
+   ========================================================================== */
+#DatenschutzModal a,
+#DatenschutzModal a:visited {
+    color: var(--accent-gold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+#DatenschutzModal a:hover {
+    color: var(--accent-gold-hover);
+}
+
+#DatenschutzModal p,
+#DatenschutzModal ul {
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+#DatenschutzModal ul {
+    padding-left: 20px;
+}
+
+#DatenschutzModal h4 {
+    margin-top: 16px;
+    margin-bottom: 6px;
+}
+
+#ImpressumModal p {
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+#ImpressumModal .modal-buttons {
+    margin-top: 20px;
+}
+
+.danger-zone {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.danger-zone p {
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text-color);
+}
+
+.danger-zone .btn-danger {
+    align-self: flex-end;
+}

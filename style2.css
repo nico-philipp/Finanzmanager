@@ -1163,13 +1163,12 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     text-decoration: underline;
 }
 
-/* Ansicht-Filter (Alle / Daueraufträge / Lastschrift) links unter dem Zurück-Button */
-.sort-bar.view-filter {
-    justify-content: flex-start;
-    margin-bottom: 8px;
+.finance-controls {
+    justify-content: space-between;
 }
 
-.sort-bar.view-filter label {
-    color: var(--text-muted);
-    font-size: 0.9rem;
+.finance-controls > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }

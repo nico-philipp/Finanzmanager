@@ -125,22 +125,23 @@
                 </button>
             </div>
 
-            <div class="sort-bar view-filter">
-                <label for="finance-view">Ansicht</label>
-                <select id="finance-view" onchange="changeFinanceView(this.value)">
-                    <option value="all">Alle</option>
-                    <option value="Dauerauftrag">Daueraufträge</option>
-                    <option value="Schuld">Lastschrift</option>
-                </select>
-            </div>
-
-            <div class="sort-bar">
-                <label for="finance-sort">Sortieren nach</label>
-                <select id="finance-sort" onchange="changeFinanceSort(this.value)">
-                    <option value="nextDue">Nächster Zahltag</option>
-                    <option value="name">Bezeichnung A bis Z</option>
-                    <option value="rate">Rate, höchste zuerst</option>
-                </select>
+            <div class="sort-bar finance-controls">
+                <div>
+                    <label for="finance-view">Ansicht</label>
+                    <select id="finance-view" onchange="changeFinanceView(this.value)">
+                        <option value="all">Alle</option>
+                        <option value="Dauerauftrag">Daueraufträge</option>
+                        <option value="Schuld">Lastschrift</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="finance-sort">Sortieren nach</label>
+                    <select id="finance-sort" onchange="changeFinanceSort(this.value)">
+                        <option value="nextDue">Nächster Zahltag</option>
+                        <option value="name">Bezeichnung A bis Z</option>
+                        <option value="rate">Rate, höchste zuerst</option>
+                    </select>
+                </div>
             </div>
 
             <div id="Finanzen-Container" class="grid"></div>

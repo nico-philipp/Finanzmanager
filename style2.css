@@ -1,60 +1,116 @@
 /* ==========================================================================
-   1. FARBPALETTE & BASIS-SETUP
+   1. FARBPALETTE & THEME-VARIABLEN
    ========================================================================== */
 :root,
 :root[data-theme='dark'] {
+    color-scheme: dark;
+
     --bg-color: #0b131a;
     --card-bg: #11222c;
     --border-color: #1a3a4b;
     --text-color: #e0e1dd;
+    --text-muted: #8d99ae;
+
     --accent-gold: #cca43b;
     --accent-gold-hover: #e0a96d;
-    --text-muted: #8d99ae;
+
     --text-danger: #950606;
     --danger-accent: #ff4c4c;
+    --danger-tint: rgba(224, 92, 92, 0.1);
+
     --success-accent: #4ce079;
     --text-success: #0a6b2e;
-    --app-box-shadow: rgba(0, 0, 0, 0.3);
-    --app-hover-box-shadow: rgba(204, 164, 59, 0.15);
-    --app-img-dropshadow: rgba(0, 0, 0, 0.2);
-    --btn-primary-hover-shadow: rgba(204, 164, 59, 0.15);
-    --btn-danger-hover-shadow: rgba(255, 76, 76, 0.15);
-    --danger-tint: rgba(224, 92, 92, 0.1);
     --success-tint: rgba(76, 199, 122, 0.1);
+
     --secondary-text-color: rgba(255, 255, 255, 0.7);
     --secondary-border-color: rgba(255, 255, 255, 0.2);
     --secondary-tint: rgba(255, 255, 255, 0.05);
     --secondary-hover-box-shadow: rgba(131, 130, 128, 0.15);
     --secondary-hover-border: rgba(255, 255, 255, 0.4);
+
+    --app-box-shadow: rgba(0, 0, 0, 0.3);
+    --app-hover-box-shadow: rgba(204, 164, 59, 0.15);
+    --app-img-dropshadow: rgba(0, 0, 0, 0.2);
+    --btn-primary-hover-shadow: rgba(204, 164, 59, 0.15);
+    --btn-danger-hover-shadow: rgba(255, 76, 76, 0.15);
+
     --modal-bg-color: rgba(0, 0, 0, 0.7);
     --modal-content-box-shadow: rgba(0, 0, 0, 0.5);
+
+    --menu-bg: rgba(17, 34, 44, 0.92);
+    --menu-border: rgba(204, 164, 59, 0.3);
+    --menu-text: #e8e8e8;
+    --menu-hover: rgba(204, 164, 59, 0.14);
+    --menu-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    --menu-divider: rgba(200, 169, 110, 0.15);
+    --menu-toggle-color: #c8a96e;
+    --menu-toggle-hover: rgba(200, 169, 110, 0.1);
+    --menu-toggle-active: rgba(200, 169, 110, 0.25);
+
+    --settings-divider: rgba(255, 255, 255, 0.1);
+    --settings-active-bg: rgba(212, 175, 55, 0.15);
+    --settings-active-text: #d4af37;
+    --checkbox-check-color: #0b131a;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+
+    --bg-color: #f4f1ea;
+    --card-bg: #ffffff;
+    --border-color: #d8d2c4;
+    --text-color: #1d2a33;
+    --text-muted: #5b6573;
+
+    /* Dunkleres Bronze-Gold für besseren Kontrast auf hellem Grund */
+    --accent-gold: #7c5a14;
+    --accent-gold-hover: #5c420e;
+
+    --text-danger: #b00020;
+    --danger-accent: #d63a3a;
+    --danger-tint: rgba(214, 58, 58, 0.08);
+
+    --success-accent: #1f9d55;
+    --text-success: #0a6b2e;
+    --success-tint: rgba(31, 157, 85, 0.08);
+
+    --secondary-text-color: rgba(29, 42, 51, 0.75);
+    --secondary-border-color: rgba(29, 42, 51, 0.2);
+    --secondary-tint: rgba(29, 42, 51, 0.04);
+    --secondary-hover-box-shadow: rgba(0, 0, 0, 0.1);
+    --secondary-hover-border: rgba(29, 42, 51, 0.4);
+
+    --app-box-shadow: rgba(0, 0, 0, 0.08);
+    --app-hover-box-shadow: rgba(124, 90, 20, 0.2);
+    --app-img-dropshadow: rgba(0, 0, 0, 0.1);
+    --btn-primary-hover-shadow: rgba(124, 90, 20, 0.2);
+    --btn-danger-hover-shadow: rgba(214, 58, 58, 0.2);
+
+    --modal-bg-color: rgba(0, 0, 0, 0.4);
+    --modal-content-box-shadow: rgba(0, 0, 0, 0.15);
+
+    --menu-bg: rgba(255, 255, 255, 0.94);
+    --menu-border: rgba(124, 90, 20, 0.28);
+    --menu-text: var(--text-color);
+    --menu-hover: rgba(124, 90, 20, 0.1);
+    --menu-shadow: 0 12px 32px rgba(29, 42, 51, 0.16);
+    --menu-divider: rgba(124, 90, 20, 0.18);
+    --menu-toggle-color: var(--accent-gold);
+    --menu-toggle-hover: rgba(124, 90, 20, 0.08);
+    --menu-toggle-active: rgba(124, 90, 20, 0.18);
+
+    --settings-divider: rgba(29, 42, 51, 0.14);
+    --settings-active-bg: rgba(124, 90, 20, 0.14);
+    --settings-active-text: var(--accent-gold);
+    --checkbox-check-color: #ffffff;
 }
 
 /* ==========================================================================
-   HEADER & WRAPPER OPTIMIERUNG
+   2. RESET & BASIS-LAYOUT
    ========================================================================== */
-.app-header {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-.menu-wrapper {
-    position: absolute;
-    top: -20px;
-    right: 0px;
-    z-index: 100;
-}
-
-.hidden {
-    display: none !important;
-}
-
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -78,9 +134,30 @@ body.modal-open {
     touch-action: none;
 }
 
+.hidden {
+    display: none !important;
+}
+
 /* ==========================================================================
-   LOGO
+   3. HEADER, LOGO & DROPDOWN-MENÜ
    ========================================================================== */
+.app-header {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.menu-wrapper {
+    position: absolute;
+    top: -20px;
+    right: 0;
+    z-index: 100;
+}
+
 .logo {
     width: 90px;
     height: auto;
@@ -102,9 +179,6 @@ body.modal-open {
     transform: scale(0.96);
 }
 
-/* ==========================================================================
-   HEADER
-   ========================================================================== */
 h1 {
     font-size: clamp(1.8rem, 5vw, 2.5rem);
     color: var(--accent-gold);
@@ -129,8 +203,128 @@ h1 {
     font-weight: 400;
 }
 
+/* Dropdown */
+.menu-toggle {
+    background: none !important;
+    border: none;
+    color: var(--menu-toggle-color);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition:
+        background 0.15s ease,
+        transform 0.15s ease;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.menu-toggle.clicked {
+    background: var(--menu-toggle-active) !important;
+    transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .menu-toggle:hover {
+        background: var(--menu-toggle-hover) !important;
+    }
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 170px;
+    background: var(--menu-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--menu-border);
+    border-radius: 14px;
+    box-shadow: var(--menu-shadow);
+    overflow: hidden;
+    padding: 6px;
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0);
+    transform-origin: top right;
+}
+
+.dropdown-menu.open {
+    visibility: visible;
+    animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards;
+}
+
+.dropdown-menu:not(.open) {
+    transition:
+        opacity 0.12s ease,
+        transform 0.12s ease,
+        visibility 0.12s;
+}
+
+@keyframes bubblePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    70% {
+        transform: scale(1.03);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.dropdown-user {
+    padding: 8px 12px;
+    font-size: 0.9em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--menu-divider);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--menu-text);
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.dropdown-item:hover {
+    background: var(--menu-hover);
+}
+
+.dropdown-item:disabled,
+.dropdown-item[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.dropdown-item.danger {
+    color: var(--danger-accent);
+}
+
+.dropdown-item.danger:hover {
+    background: var(--danger-tint);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: var(--menu-divider);
+    margin: 6px 4px;
+}
+
 /* ==========================================================================
-   CONTAINER & GRID
+   4. CONTAINER, GRID & CARDS
    ========================================================================== */
 .app-container {
     width: 100%;
@@ -146,9 +340,6 @@ h1 {
     justify-content: center;
 }
 
-/* ==========================================================================
-   CARDS
-   ========================================================================== */
 .app {
     width: 100%;
     max-width: 260px;
@@ -196,64 +387,138 @@ h1 {
     filter: drop-shadow(0 4px 8px var(--app-img-dropshadow));
 }
 
+.person-amount {
+    margin-top: 6px;
+    font-size: 1.1em;
+    color: var(--accent-gold);
+}
+
 /* ==========================================================================
-   LOADING STATE
+   5. VIEW-HEADER, SORTIERUNG & STEUERUNG
    ========================================================================== */
-.loading {
+.view-header {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 20px;
+    gap: 10px;
+    padding-bottom: 15px;
+}
+
+.view-header h3 {
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    color: var(--accent-gold);
+    font-weight: 400;
     text-align: center;
-    padding: 40px;
-    color: var(--text-muted);
-    grid-column: 1 / -1;
-    opacity: 0;
-    animation:
-        fadeIn 1.5s ease forwards 0.15s,
-        pulse 1.5s ease-in-out infinite 0.4s;
+    order: 1;
 }
 
-.pulse-loading {
-    opacity: 0;
-    animation:
-        fadeIn 1.5s ease forwards 0.15s,
-        pulse 1.5s ease-in-out infinite 0.4s;
+#add-entry-btn,
+#add-person-btn,
+#add-finance-btn {
+    order: 2;
 }
 
-@keyframes fadeIn {
-    to {
-        opacity: 1;
+.view-header button:first-child {
+    order: 3;
+}
+
+.view-header .btn-primary,
+.view-header .btn-secondary,
+.view-header .btn-danger,
+.view-header .btn-success {
+    width: 100%;
+    max-width: 220px;
+    height: 45px;
+    justify-self: center;
+}
+
+.view-header .header-placeholder {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    .view-header {
+        grid-template-columns: 160px 1fr 160px;
+        border-bottom: 1px solid var(--border-color);
+        gap: 0;
+    }
+
+    .view-header h3,
+    #add-entry-btn,
+    #add-person-btn,
+    #add-finance-btn,
+    .view-header button:first-child {
+        order: initial;
+    }
+
+    .view-header .btn-primary,
+    .view-header .btn-secondary,
+    .view-header .btn-danger,
+    .view-header .btn-success,
+    .view-header .header-placeholder {
+        min-width: 140px;
+        width: 100%;
+        max-width: 160px;
+    }
+
+    .view-header .header-placeholder {
+        display: block;
     }
 }
 
-@keyframes pulse {
-    0%,
-    100% {
-        opacity: 0.5;
-    }
-    50% {
-        opacity: 1;
-    }
+.sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 12px;
+    flex-wrap: wrap;
 }
 
-#Schulden-Container .app,
-#Personen-Schulden-Container .app {
-    animation: fadeIn 0.25s ease;
+.sort-bar select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+}
+
+.finance-controls {
+    justify-content: space-between;
+}
+
+.finance-controls > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 /* ==========================================================================
-   BUTTONS
+   6. BUTTONS
    ========================================================================== */
-.btn-primary {
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-success {
     max-width: 180px;
     padding: 10px;
-    background-color: var(--card-bg);
     border-radius: 10px;
-    color: var(--text-color);
     font-size: 16px;
-    border: 1px solid var(--border-color);
     cursor: pointer;
     transition:
         transform 0.2s,
         box-shadow 0.2s,
-        border-color 0.2s;
+        border-color 0.2s,
+        background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
 }
 
 .btn-primary:hover {
@@ -262,77 +527,10 @@ h1 {
     border-color: var(--accent-gold);
 }
 
-.app .btn-danger {
-    max-width: 180px;
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--danger-accent);
-    border: 1px solid var(--border-color);
-    font-size: 16px;
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
-
-.btn-danger {
-    max-width: 180px;
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--danger-accent);
-    font-size: 16px;
-    border: 1px solid var(--danger-accent);
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
-
-.btn-danger:hover {
-    background: var(--danger-tint);
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px var(--btn-danger-hover-shadow);
-    border-color: var(--text-danger);
-}
-
-.btn-success {
-    max-width: 180px;
-    padding: 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--success-accent);
-    font-size: 16px;
-    border: 1px solid var(--success-accent);
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
-}
-
-.btn-success:hover {
-    background: var(--success-tint);
-    border-color: var(--text-success);
-    transform: translateY(-6px);
-}
-
 .btn-secondary {
-    max-width: 180px;
-    padding: 10px;
     background: transparent;
     color: var(--secondary-text-color);
     border: 1px solid var(--secondary-border-color);
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s;
 }
 
 .btn-secondary:hover {
@@ -342,50 +540,36 @@ h1 {
     border-color: var(--secondary-hover-border);
 }
 
+.btn-danger,
+.app .btn-danger {
+    background: transparent;
+    color: var(--danger-accent);
+    border: 1px solid var(--danger-accent);
+}
+
+.btn-danger:hover,
+.app .btn-danger:hover {
+    background: var(--danger-tint);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px var(--btn-danger-hover-shadow);
+    border-color: var(--text-danger);
+}
+
+.btn-success {
+    background: transparent;
+    color: var(--success-accent);
+    border: 1px solid var(--success-accent);
+}
+
+.btn-success:hover {
+    background: var(--success-tint);
+    border-color: var(--text-success);
+    transform: translateY(-6px);
+}
+
 /* ==========================================================================
-   MODAL (STANDARD)
+   7. FORMULARE, CHECKBOXEN & TOASTS
    ========================================================================== */
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--modal-bg-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: 16px;
-    box-sizing: border-box;
-}
-
-.modal-content {
-    background-color: var(--card-bg);
-    color: var(--text-color);
-    padding: 30px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 500px;
-    box-shadow: 0 4px 20px var(--modal-content-box-shadow);
-    border: 1px solid var(--border-color);
-    margin: auto;
-    max-height: calc(100dvh - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    box-sizing: border-box;
-}
-
-.modal-content h3 {
-    margin-bottom: 20px;
-    font-size: 1.5rem;
-    color: var(--accent-gold);
-}
-
 .form-group {
     display: flex;
     flex-direction: column;
@@ -413,202 +597,12 @@ h1 {
     border-color: var(--accent-gold);
 }
 
-.modal-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+.form-error {
+    color: var(--danger-accent);
+    margin: 8px 0;
+    font-size: 0.95em;
 }
 
-/* ==========================================================================
-   CONFIRM MODAL (Z.B. LÖSCHEN)
-   ========================================================================== */
-.confirm-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--modal-bg-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: 16px;
-}
-
-.confirm-modal .modal-content {
-    background-color: var(--card-bg);
-    color: var(--text-color);
-    padding: 30px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 350px;
-    box-shadow: 0 4px 20px var(--modal-content-box-shadow);
-    border: 1px solid var(--danger-accent);
-}
-
-.confirm-modal .modal-content h3 {
-    margin-bottom: 20px;
-    font-size: 1.25rem;
-    color: var(--text-color);
-}
-
-.confirm-modal .modal-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-.auth-toggle-text {
-    text-align: center;
-    margin-top: 10px;
-    font-size: 0.85rem;
-    color: var(--text-color);
-}
-
-.auth-toggle-text a,
-.auth-toggle-text a:visited {
-    color: var(--accent-gold);
-    text-decoration: none;
-    font-weight: bold;
-    transition: color 0.2s;
-}
-
-.auth-toggle-text a:hover {
-    color: var(--accent-gold-hover);
-    text-decoration: underline;
-}
-
-/* ==========================================================================
-   SPEZIFISCHES TUNING FÜR DAS AUTH-MODAL (KOMPAKT-REGLEN)
-   ========================================================================== */
-#AuthModal .modal-content {
-    max-width: 360px;
-    padding: 20px 24px;
-}
-
-#AuthModal .modal-content h3 {
-    text-align: center;
-    margin-bottom: 15px;
-}
-
-#loginForm .form-group,
-#registerForm .form-group,
-#authForm .form-group {
-    margin-bottom: 12px;
-    gap: 4px;
-}
-
-.password-toggle-link {
-    font-size: 0.75rem;
-    color: var(--accent-gold);
-    text-align: right;
-    cursor: pointer;
-    margin-top: 2px;
-}
-
-#loginForm .checkbox-group,
-#authForm .checkbox-group {
-    margin-top: 4px;
-    margin-bottom: 14px;
-}
-
-#loginForm .modal-buttons,
-#registerForm .modal-buttons,
-#authForm .modal-buttons {
-    width: 100%;
-}
-
-#loginForm .btn-primary,
-#registerForm .btn-primary,
-#authForm .btn-primary {
-    width: 100%;
-    max-width: none;
-    padding: 11px;
-    font-size: 1rem;
-    font-weight: bold;
-}
-
-#loginForm .auth-toggle-text,
-#registerForm .auth-toggle-text,
-#authForm .auth-toggle-text {
-    margin-top: 15px;
-}
-
-/* Datenschutz-Zeile im Auth-Modal: geschlossener Textblock, Theme-Gold */
-#consentRow .checkbox-container {
-    align-items: flex-start;
-    line-height: 1.45;
-}
-
-#consentRow .custom-checkbox {
-    margin-top: 2px;
-}
-
-#consentRow .consent-text {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-}
-
-#consentRow a,
-#consentRow a:visited {
-    color: var(--accent-gold);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    font-weight: 500;
-}
-
-#consentRow a:hover {
-    color: var(--accent-gold-hover);
-}
-
-/* ==========================================================================
-   TOAST (RATE LIMIT / FEHLER)
-   ========================================================================== */
-.rate-limit-inline {
-    background-color: #e05c5c;
-    color: white;
-    padding: 10px 16px;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    text-align: center;
-}
-
-.rate-limit-inline.hidden {
-    display: none;
-}
-
-/* ==========================================================================
-   LOGOUT TOAST
-   ========================================================================== */
-.logout-inline {
-    background-color: #3eb8c0;
-    color: white;
-    padding: 10px 16px;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    text-align: center;
-    opacity: 1;
-    transition: opacity 0.4s ease;
-}
-
-.logout-inline.hidden {
-    display: none;
-}
-
-.logout-inline.fade-out {
-    opacity: 0;
-}
-
-/* ==========================================================================
-   CUSTOM CHECKBOX („ANGEMELDET BLEIBEN“) CLEANUP
-   ========================================================================== */
 .checkbox-group {
     margin-top: 15px;
     margin-bottom: 20px;
@@ -657,6 +651,10 @@ h1 {
     border-color: var(--accent-gold);
 }
 
+.checkbox-container input:checked ~ .custom-checkbox::after {
+    display: block;
+}
+
 .custom-checkbox::after {
     content: '';
     position: absolute;
@@ -665,13 +663,9 @@ h1 {
     top: 2px;
     width: 4px;
     height: 8px;
-    border: solid #0b131a;
+    border: solid var(--checkbox-check-color);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
-}
-
-.checkbox-container input:checked ~ .custom-checkbox::after {
-    display: block;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -680,9 +674,6 @@ h1 {
     }
 }
 
-/* ==========================================================================
-   PASSWORT TOGGLE LINK
-   ========================================================================== */
 .password-toggle-link {
     display: inline-block;
     font-size: 0.8rem;
@@ -701,163 +692,6 @@ h1 {
     text-decoration: underline;
 }
 
-/* ==========================================================================
-   DROPDOWN MENÜ (SMOOTH BUBBLE DELAY)
-   ========================================================================== */
-.menu-toggle {
-    background: none !important;
-    border: none;
-    color: #c8a96e;
-    font-size: 24px;
-    cursor: pointer;
-    padding: 8px 12px;
-    border-radius: 8px;
-    transition:
-        background 0.15s ease,
-        transform 0.15s ease;
-    outline: none;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.menu-toggle.clicked {
-    background: rgba(200, 169, 110, 0.25) !important;
-    transform: scale(0.92);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .menu-toggle:hover {
-        background: rgba(200, 169, 110, 0.1) !important;
-    }
-}
-
-.dropdown-menu {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    min-width: 170px;
-    background: rgba(11, 19, 26, 0.05);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(200, 169, 110, 0.25);
-    border-radius: 14px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-    overflow: hidden;
-    padding: 6px;
-    z-index: 999;
-    opacity: 0;
-    visibility: hidden;
-    transform: scale(0);
-    transform-origin: top right;
-}
-
-.dropdown-menu.open {
-    visibility: visible;
-    animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards;
-}
-
-@keyframes bubblePop {
-    0% {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-    70% {
-        transform: scale(1.03);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.dropdown-menu:not(.open) {
-    transition:
-        opacity 0.12s ease,
-        transform 0.12s ease,
-        visibility 0.12s;
-}
-
-.dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 12px;
-    background: none;
-    border: none;
-    border-radius: 8px;
-    color: #e8e8e8;
-    font-size: 15px;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-
-.dropdown-item:hover {
-    background: rgba(62, 184, 192, 0.1);
-}
-
-.dropdown-item.danger {
-    color: #e05c5c;
-}
-
-.dropdown-item.danger:hover {
-    background: rgba(224, 92, 92, 0.1);
-}
-
-.dropdown-divider {
-    height: 1px;
-    background: rgba(200, 169, 110, 0.15);
-    margin: 6px 4px;
-}
-
-/* ==========================================================================
-   VIEW HEADER (STANDARD / MOBIL BASIS)
-   ========================================================================== */
-.view-header {
-    display: grid;
-    grid-template-columns: 1fr;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 20px;
-    gap: 10px;
-    padding-bottom: 15px;
-}
-
-.view-header h3 {
-    font-size: clamp(1.2rem, 4vw, 2rem);
-    color: var(--accent-gold);
-    font-weight: 400;
-    text-align: center;
-    order: 1;
-}
-
-#add-entry-btn,
-#add-person-btn,
-#add-finance-btn {
-    order: 2;
-}
-
-.view-header button:first-child {
-    order: 3;
-}
-
-.view-header .btn-primary,
-.view-header .btn-secondary,
-.view-header .btn-danger,
-.view-header .btn-success {
-    width: 100%;
-    max-width: 220px;
-    height: 45px;
-    justify-self: center;
-}
-
-.view-header .header-placeholder {
-    display: none;
-}
-
-/* ==========================================================================
-   PASSWORT ANZEIGEN (TOGGLE EYE BRIGHTNESS)
-   ========================================================================== */
 input[type='password']::-ms-reveal {
     filter: invert(1) brightness(2);
     cursor: pointer;
@@ -874,166 +708,195 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     cursor: pointer;
 }
 
-/* ==========================================================================
-   DESKTOP ERWEITERUNGEN (AB 769px)
-   ========================================================================== */
-@media (min-width: 769px) {
-    .view-header {
-        grid-template-columns: 160px 1fr 160px;
-        border-bottom: 1px solid var(--border-color);
-        gap: 0;
-    }
-
-    .view-header h3 {
-        order: initial;
-    }
-
-    #add-entry-btn,
-    #add-person-btn,
-    #add-finance-btn {
-        order: initial;
-    }
-
-    .view-header button:first-child {
-        order: initial;
-    }
-
-    .view-header .btn-primary,
-    .view-header .btn-secondary,
-    .view-header .btn-danger,
-    .view-header .btn-success {
-        min-width: 140px;
-        width: 100%;
-        max-width: 160px;
-    }
-
-    .view-header .header-placeholder {
-        display: block;
-        min-width: 140px;
-        width: 100%;
-        max-width: 160px;
-    }
+.rate-limit-inline,
+.logout-inline {
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    text-align: center;
 }
 
+.rate-limit-inline {
+    background-color: #e05c5c;
+}
+
+.logout-inline {
+    background-color: #3eb8c0;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+.logout-inline.fade-out {
+    opacity: 0;
+}
+
+/* ==========================================================================
+   8. MODALS, AUTH & SETTINGS
+   ========================================================================== */
+.modal,
+.confirm-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--modal-bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    padding: 30px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 4px 20px var(--modal-content-box-shadow);
+    border: 1px solid var(--border-color);
+    margin: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.modal-content h3 {
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+    color: var(--accent-gold);
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.confirm-modal .modal-content {
+    max-width: 350px;
+    border-color: var(--danger-accent);
+}
+
+.confirm-modal .modal-content h3 {
+    font-size: 1.25rem;
+    color: var(--text-color);
+}
+
+/* Auth-Modal */
+#AuthModal .modal-content {
+    max-width: 360px;
+    padding: 20px 24px;
+}
+
+#AuthModal .modal-content h3 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+#loginForm .form-group,
+#registerForm .form-group,
+#authForm .form-group {
+    margin-bottom: 12px;
+    gap: 4px;
+}
+
+#loginForm .checkbox-group,
+#authForm .checkbox-group {
+    margin-top: 4px;
+    margin-bottom: 14px;
+}
+
+#loginForm .modal-buttons,
+#registerForm .modal-buttons,
+#authForm .modal-buttons {
+    width: 100%;
+}
+
+#loginForm .btn-primary,
+#registerForm .btn-primary,
+#authForm .btn-primary {
+    width: 100%;
+    max-width: none;
+    padding: 11px;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.auth-toggle-text {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: var(--text-color);
+}
+
+.auth-toggle-text a,
+.auth-toggle-text a:visited {
+    color: var(--accent-gold);
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.2s;
+}
+
+.auth-toggle-text a:hover {
+    color: var(--accent-gold-hover);
+    text-decoration: underline;
+}
+
+.auth-forgot {
+    text-align: center;
+    margin-top: 8px;
+}
+
+.auth-forgot a {
+    color: var(--accent-gold);
+    text-decoration: none;
+}
+
+.auth-forgot a:hover {
+    text-decoration: underline;
+}
+
+#consentRow .checkbox-container {
+    align-items: flex-start;
+    line-height: 1.45;
+}
+
+#consentRow .custom-checkbox {
+    margin-top: 2px;
+}
+
+#consentRow .consent-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+#consentRow a,
+#consentRow a:visited {
+    color: var(--accent-gold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+}
+
+#consentRow a:hover {
+    color: var(--accent-gold-hover);
+}
+
+/* Settings-Modal */
 .settings-content {
     max-width: 720px;
     width: 95%;
 }
 
-.settings-layout {
-    display: flex;
-    gap: 16px;
-    min-height: 240px;
-}
-
-.settings-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 150px;
-    padding-right: 12px;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.settings-nav-item {
-    background: none;
-    border: none;
-    color: inherit;
-    text-align: left;
-    padding: 8px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.settings-nav-item.active {
-    background: rgba(212, 175, 55, 0.15);
-    color: #d4af37;
-}
-
-.settings-panels {
-    flex: 1;
-}
-
-#account-email-current {
-    margin-bottom: 14px;
-    line-height: 1.4;
-}
-
-@media (max-width: 600px) {
-    .settings-layout {
-        flex-direction: column;
-    }
-
-    .settings-nav {
-        flex-direction: row;
-        border-right: none;
-        padding: 0 0 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-}
-
-/* ==========================================================================
-   HELLES SCHEMA
-   ========================================================================== */
-:root[data-theme='light'] {
-    color-scheme: light;
-    --bg-color: #f4f1ea;
-    --card-bg: #ffffff;
-    --border-color: #d8d2c4;
-    --text-color: #1d2a33;
-    --accent-gold: #9a7420;
-    --accent-gold-hover: #b5862e;
-    --text-muted: #5b6573;
-    --text-danger: #b00020;
-    --danger-accent: #d63a3a;
-    --success-accent: #1f9d55;
-    --text-success: #0a6b2e;
-    --app-box-shadow: rgba(0, 0, 0, 0.08);
-    --app-hover-box-shadow: rgba(154, 116, 32, 0.2);
-    --app-img-dropshadow: rgba(0, 0, 0, 0.1);
-    --btn-primary-hover-shadow: rgba(154, 116, 32, 0.2);
-    --btn-danger-hover-shadow: rgba(214, 58, 58, 0.2);
-    --danger-tint: rgba(214, 58, 58, 0.08);
-    --success-tint: rgba(31, 157, 85, 0.08);
-    --secondary-text-color: rgba(29, 42, 51, 0.75);
-    --secondary-border-color: rgba(29, 42, 51, 0.2);
-    --secondary-tint: rgba(29, 42, 51, 0.04);
-    --secondary-hover-box-shadow: rgba(0, 0, 0, 0.1);
-    --secondary-hover-border: rgba(29, 42, 51, 0.4);
-    --modal-bg-color: rgba(0, 0, 0, 0.4);
-    --modal-content-box-shadow: rgba(0, 0, 0, 0.15);
-}
-
-/* ==========================================================================
-   SORTIERUNG & BETRAG
-   ========================================================================== */
-.sort-bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    width: 100%;
-    margin: 0 0 12px;
-    flex-wrap: wrap;
-}
-
-.sort-bar select {
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-    color: var(--text-color);
-}
-
-.person-amount {
-    margin-top: 6px;
-    font-size: 1.1em;
-    color: var(--accent-gold);
-}
-
-/* ==========================================================================
-   SETTINGS: KOPFZEILE MIT SCHLIESSEN
-   ========================================================================== */
 .settings-header {
     display: flex;
     align-items: center;
@@ -1055,22 +918,59 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     opacity: 1;
 }
 
-/* FORMULAR-FEHLER */
-.form-error {
-    color: var(--danger-accent);
-    margin: 8px 0;
-    font-size: 0.95em;
+.settings-layout {
+    display: flex;
+    gap: 16px;
+    min-height: 240px;
 }
 
-/* DROPDOWN: EINGELOGGTER BENUTZER */
-.dropdown-user {
-    padding: 8px 12px;
-    font-size: 0.9em;
-    color: var(--secondary-text-color, #9aa4ad);
-    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 150px;
+    padding-right: 12px;
+    border-right: 1px solid var(--settings-divider);
 }
 
-/* EXPORT-AUSWAHL */
+.settings-nav-item {
+    background: none;
+    border: none;
+    color: inherit;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.settings-nav-item.active {
+    background: var(--settings-active-bg);
+    color: var(--settings-active-text);
+}
+
+.settings-panels {
+    flex: 1;
+}
+
+#account-email-current {
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+    .settings-layout {
+        flex-direction: column;
+    }
+
+    .settings-nav {
+        flex-direction: row;
+        border-right: none;
+        padding: 0 0 8px;
+        border-bottom: 1px solid var(--settings-divider);
+    }
+}
+
+/* Export & Rechtliches */
 .export-toolbar {
     display: flex;
     justify-content: flex-end;
@@ -1091,9 +991,6 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     cursor: pointer;
 }
 
-/* ==========================================================================
-   DATENSCHUTZ, IMPRESSUM & DANGER ZONE
-   ========================================================================== */
 #DatenschutzModal a,
 #DatenschutzModal a:visited {
     color: var(--accent-gold);
@@ -1149,26 +1046,41 @@ input[type='password']::-webkit-contacts-auto-fill-button {
     align-self: flex-end;
 }
 
-.auth-forgot {
+/* ==========================================================================
+   9. LOADING & ANIMATIONEN
+   ========================================================================== */
+.loading,
+.pulse-loading {
+    opacity: 0;
+    animation:
+        fadeIn 1.5s ease forwards 0.15s,
+        pulse 1.5s ease-in-out infinite 0.4s;
+}
+
+.loading {
     text-align: center;
-    margin-top: 8px;
+    padding: 40px;
+    color: var(--text-muted);
+    grid-column: 1 / -1;
 }
 
-.auth-forgot a {
-    color: var(--accent-gold);
-    text-decoration: none;
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
 }
 
-.auth-forgot a:hover {
-    text-decoration: underline;
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 1;
+    }
 }
 
-.finance-controls {
-    justify-content: space-between;
-}
-
-.finance-controls > div {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+#Schulden-Container .app,
+#Personen-Schulden-Container .app {
+    animation: fadeIn 0.25s ease;
 }

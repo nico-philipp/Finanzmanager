@@ -6,6 +6,7 @@ import { escapeHtml, formatCurrency } from './utils.js';
 let currentFinanceDeleteId = null;
 let financeEntries = [];
 let financeSort = localStorage.getItem('financeSort') || 'nextDue';
+let financeView = localStorage.getItem('financeView') || 'all';
 
 // Datum von 2027-01-15 nach 15.01.2027
 function formatDate(isoDate) {
@@ -83,13 +84,21 @@ function renderFinances(entries) {
         return;
     }
 
-    container.innerHTML = sortFinances(entries).map(renderFinanceCard).join('');
+    const visible = financeView === 'all' ? entries : entries.filter((e) => e.kind === financeView);
+
+    if (visible.length === 0) {
+        container.innerHTML = '<div class="empty-state">Keine Einträge in dieser Ansicht.</div>';
+        return;
+    }
+
+    container.innerHTML = sortFinances(visible).map(renderFinanceCard).join('');
 }
 
 export async function loadFinancesFromDB() {
     const container = document.getElementById('Finanzen-Container');
     container.innerHTML = '<div class="loading">Lade Finanzen...</div>';
     document.getElementById('finance-sort').value = financeSort;
+    document.getElementById('finance-view').value = financeView;
 
     try {
         financeEntries = await authorizedFetch('/api/Finance');
@@ -105,6 +114,13 @@ export async function loadFinancesFromDB() {
 export function changeFinanceSort(value) {
     financeSort = value;
     localStorage.setItem('financeSort', value);
+    renderFinances(financeEntries);
+}
+
+// Ansicht wechseln (Alle, Daueraufträge, Lastschrift), ohne neu vom Server zu laden
+export function changeFinanceView(value) {
+    financeView = value;
+    localStorage.setItem('financeView', value);
     renderFinances(financeEntries);
 }
 

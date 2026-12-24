@@ -20,6 +20,15 @@
                     <button class="dropdown-item" onclick="openModal('ImpressumModal')">
                         Impressum
                     </button>
+                    <button
+                        class="dropdown-item"
+                        onclick="
+                            document.getElementById('dropdownMenu').classList.remove('open');
+                            openModal('DatenschutzModal');
+                        "
+                    >
+                        Datenschutz
+                    </button>
                     <div class="dropdown-divider"></div>
                     <button class="dropdown-item danger" onclick="logout()">Logout</button>
                 </div>
@@ -685,6 +694,25 @@
                     <p class="auth-toggle-text" id="authToggleText">
                         Noch kein Konto?
                         <a href="#" onclick="toggleAuthMode(event)">Jetzt registrieren</a>
+                    </p>
+                    <p class="auth-toggle-text">
+                        <a
+                            href="#"
+                            onclick="
+                                openModal('ImpressumModal');
+                                return false;
+                            "
+                            >Impressum</a
+                        >
+                        ·
+                        <a
+                            href="#"
+                            onclick="
+                                openModal('DatenschutzModal');
+                                return false;
+                            "
+                            >Datenschutz</a
+                        >
                     </p>
                 </form>
             </div>

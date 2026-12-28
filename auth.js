@@ -149,9 +149,18 @@ export async function login() {
             document.getElementById('authUsername').value = '';
             document.getElementById('authPassword').value = '';
         } else if (response.status === 429) {
-            const retryAfter = response.headers.get('Retry-After');
-            const seconds = retryAfter ? parseInt(retryAfter, 10) : 60;
-            showRateLimitCountdown(seconds);
+    const data = await response.json().catch(() => ({}));
+
+    // Kontosperre: Meldung als Hinweis zeigen, kein Sekunden-Countdown
+    if (data.locked) {
+        alert(data.message);
+        return;
+    }
+
+    const retryAfter = response.headers.get('Retry-After');
+    const seconds = retryAfter ? parseInt(retryAfter, 10) : 60;
+    showRateLimitCountdown(seconds);
+
         } else {
             const errorText = await response.text();
             let errorData;

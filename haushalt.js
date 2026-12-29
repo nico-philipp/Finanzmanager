@@ -1,7 +1,7 @@
 // Haushaltsbuch: einmalige Ausgaben pro Monat (ES-Modul)
 import { authorizedFetch } from './api.js';
 import { openModal, closeModal, showFormError, clearFormError } from './modals.js';
-import { hideAllSections } from './navigation.js';
+import { hideAllSections, openDashboard } from './navigation.js';
 import { escapeHtml, formatCurrency } from './utils.js';
 
 const MONTH_NAMES = [
@@ -14,7 +14,7 @@ const today = new Date();
 let currentYear = today.getFullYear();
 let currentMonth = today.getMonth() + 1;
 let monthExpenses = [];
-let listVisible = false; // Einzelne Ausgaben nur nach Tippen auf die Summe anzeigen
+let detailOpen = false; // false = Monatsübersicht, true = Einzelne Ausgaben
 
 // Datum von 2026-12-28 nach 28.12.2026
 function formatDate(isoDate) {
@@ -30,26 +30,19 @@ function renderSummary() {
     const total = sumOf(monthExpenses);
     const online = sumOf(monthExpenses.filter((e) => e.location === 0));
     const inStore = sumOf(monthExpenses.filter((e) => e.location === 1));
-    const hint = listVisible ? 'Tippen zum Ausblenden' : 'Tippen für Einträge';
 
     document.getElementById('household-summary').innerHTML = `
-        <div class="app" onclick="toggleHouseholdList()">
+        <div class="app" onclick="openHouseholdDetail()">
             <h3>Summe ${MONTH_NAMES[currentMonth - 1]}</h3>
             <div class="person-amount">${formatCurrency(total)}</div>
             <div class="details">Online: ${formatCurrency(online)}</div>
             <div class="details">Im Laden: ${formatCurrency(inStore)}</div>
-            <div class="details">${hint}</div>
         </div>
     `;
 }
 
 function renderList() {
     const container = document.getElementById('Haushalt-Container');
-
-    if (!listVisible) {
-        container.innerHTML = '';
-        return;
-    }
 
     if (monthExpenses.length === 0) {
         container.innerHTML = '<div class="empty-state">Keine Ausgaben in diesem Monat.</div>';
@@ -71,41 +64,66 @@ function renderList() {
         .join('');
 }
 
+// Wechselt zwischen Monatsübersicht und Einzelansicht
+function updateView() {
+    const summaryEl = document.getElementById('household-summary');
+    const listEl = document.getElementById('Haushalt-Container');
+    const backBtn = document.getElementById('household-back-btn');
+
+    summaryEl.classList.toggle('hidden', detailOpen);
+    backBtn.innerHTML = detailOpen ? '&larr; Zurück' : '&#8962; Home';
+
+    if (detailOpen) {
+        renderList();
+    } else {
+        listEl.innerHTML = '';
+    }
+}
+
 export async function loadExpensesFromDB() {
     document.getElementById('household-month-label').textContent =
         `${MONTH_NAMES[currentMonth - 1]} ${currentYear}`;
 
-    const container = document.getElementById('Haushalt-Container');
-    container.innerHTML = '<div class="loading">Lade Ausgaben...</div>';
+    const listEl = document.getElementById('Haushalt-Container');
+    listEl.innerHTML = '<div class="loading">Lade Ausgaben...</div>';
 
     try {
         monthExpenses = await authorizedFetch(
             `/api/Expense?year=${currentYear}&month=${currentMonth}`
         );
         renderSummary();
-        renderList();
+        updateView();
     } catch (error) {
         console.error('Fehler beim Laden des Haushaltsbuchs:', error);
-        container.innerHTML =
+        listEl.innerHTML =
             '<div class="error-state">Fehler beim Laden der Ausgaben vom Server.</div>';
     }
 }
 
-// Einzelne Ausgaben ein- oder ausblenden
-export function toggleHouseholdList() {
-    listVisible = !listVisible;
-    renderSummary();
-    renderList();
-}
-
 export function openHousehold() {
     hideAllSections();
-    listVisible = false;
+    detailOpen = false;
     document.getElementById('HaushaltSection').classList.remove('hidden');
     loadExpensesFromDB();
 }
 
-// Monat vor oder zurück, delta ist -1 oder 1. Die Liste wird wieder ausgeblendet.
+// Tipp auf die Summenkarte: Einzelne Ausgaben anzeigen
+export function openHouseholdDetail() {
+    detailOpen = true;
+    updateView();
+}
+
+// Zurück-Button: aus der Einzelansicht zur Monatsübersicht, sonst zum Dashboard
+export function handleHouseholdBack() {
+    if (detailOpen) {
+        detailOpen = false;
+        updateView();
+    } else {
+        openDashboard();
+    }
+}
+
+// Monat vor oder zurück, delta ist -1 oder 1. Die Ansicht bleibt erhalten.
 export function changeHouseholdMonth(delta) {
     currentMonth += delta;
     if (currentMonth < 1) {
@@ -116,7 +134,6 @@ export function changeHouseholdMonth(delta) {
         currentMonth = 1;
         currentYear++;
     }
-    listVisible = false;
     loadExpensesFromDB();
 }
 
@@ -147,11 +164,11 @@ export async function saveExpense(event) {
         await authorizedFetch('/api/Expense', 'POST', body);
         closeModal('AddExpenseModal');
 
-        // Auf den Monat des gespeicherten Eintrags springen
+        // Auf den Monat des gespeicherten Eintrags springen und die Einzelansicht zeigen
         const [year, month] = date.split('-');
         currentYear = Number(year);
         currentMonth = Number(month);
-        listVisible = true;
+        detailOpen = true;
         await loadExpensesFromDB();
     } catch (error) {
         showFormError('expense-error', error);

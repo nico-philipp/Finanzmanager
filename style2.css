@@ -340,6 +340,10 @@ h1 {
     justify-content: center;
 }
 
+#Haushalt-Container {
+    margin-top: 20px;
+}
+
 .app {
     width: 100%;
     max-width: 260px;

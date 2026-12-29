@@ -416,7 +416,8 @@ h1 {
 
 #add-entry-btn,
 #add-person-btn,
-#add-finance-btn {
+#add-finance-btn,
+#add-expense-btn {
     order: 2;
 }
 
@@ -445,10 +446,11 @@ h1 {
         gap: 0;
     }
 
-    .view-header h3,
+        .view-header h3,
     #add-entry-btn,
     #add-person-btn,
     #add-finance-btn,
+    #add-expense-btn,
     .view-header button:first-child {
         order: initial;
     }

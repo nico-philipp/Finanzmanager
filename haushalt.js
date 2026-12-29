@@ -14,6 +14,7 @@ const today = new Date();
 let currentYear = today.getFullYear();
 let currentMonth = today.getMonth() + 1;
 let monthExpenses = [];
+let listVisible = false; // Einzelne Ausgaben nur nach Tippen auf die Summe anzeigen
 
 // Datum von 2026-12-28 nach 28.12.2026
 function formatDate(isoDate) {
@@ -29,19 +30,26 @@ function renderSummary() {
     const total = sumOf(monthExpenses);
     const online = sumOf(monthExpenses.filter((e) => e.location === 0));
     const inStore = sumOf(monthExpenses.filter((e) => e.location === 1));
+    const hint = listVisible ? 'Tippen zum Ausblenden' : 'Tippen für Einträge';
 
     document.getElementById('household-summary').innerHTML = `
-        <div class="app">
+        <div class="app" onclick="toggleHouseholdList()">
             <h3>Summe ${MONTH_NAMES[currentMonth - 1]}</h3>
             <div class="person-amount">${formatCurrency(total)}</div>
             <div class="details">Online: ${formatCurrency(online)}</div>
             <div class="details">Im Laden: ${formatCurrency(inStore)}</div>
+            <div class="details">${hint}</div>
         </div>
     `;
 }
 
 function renderList() {
     const container = document.getElementById('Haushalt-Container');
+
+    if (!listVisible) {
+        container.innerHTML = '';
+        return;
+    }
 
     if (monthExpenses.length === 0) {
         container.innerHTML = '<div class="empty-state">Keine Ausgaben in diesem Monat.</div>';
@@ -83,13 +91,21 @@ export async function loadExpensesFromDB() {
     }
 }
 
+// Einzelne Ausgaben ein- oder ausblenden
+export function toggleHouseholdList() {
+    listVisible = !listVisible;
+    renderSummary();
+    renderList();
+}
+
 export function openHousehold() {
     hideAllSections();
+    listVisible = false;
     document.getElementById('HaushaltSection').classList.remove('hidden');
     loadExpensesFromDB();
 }
 
-// Monat vor oder zurück, delta ist -1 oder 1
+// Monat vor oder zurück, delta ist -1 oder 1. Die Liste wird wieder ausgeblendet.
 export function changeHouseholdMonth(delta) {
     currentMonth += delta;
     if (currentMonth < 1) {
@@ -100,6 +116,7 @@ export function changeHouseholdMonth(delta) {
         currentMonth = 1;
         currentYear++;
     }
+    listVisible = false;
     loadExpensesFromDB();
 }
 
@@ -134,6 +151,7 @@ export async function saveExpense(event) {
         const [year, month] = date.split('-');
         currentYear = Number(year);
         currentMonth = Number(month);
+        listVisible = true;
         await loadExpensesFromDB();
     } catch (error) {
         showFormError('expense-error', error);

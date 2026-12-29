@@ -4,6 +4,8 @@ export function hideAllSections() {
     document.getElementById('SchuldenSection').classList.add('hidden');
     document.getElementById('SchuldenDetailSection').classList.add('hidden');
     document.getElementById('FinanzSection').classList.add('hidden');
+    
+document.getElementById('HaushaltSection').classList.add('hidden');
 
     const mainDashboard = document.querySelector('body > .app-container:not([id])');
     const mainSubtitle = document.querySelector('.subtitle');

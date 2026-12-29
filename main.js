@@ -7,6 +7,7 @@ import * as modals from './modals.js';
 import * as navigation from './navigation.js';
 import * as schulden from './schulden.js';
 import * as finanzen from './finanzen.js';
+import * as haushalt from './haushalt.js';
 import * as auth from './auth.js';
 import * as settings from './settings.js';
 import * as exportModule from './export.js';
@@ -19,6 +20,7 @@ Object.assign(
     navigation,
     schulden,
     finanzen,
+    haushalt,
     auth,
     settings,
     exportModule
